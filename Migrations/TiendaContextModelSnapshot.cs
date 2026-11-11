@@ -154,37 +154,37 @@ namespace TiendaMVC.Migrations
                         {
                             Categoria_Id = 1,
                             Estado_Id = 1,
-                            Nombre = "Electrónica"
+                            Nombre = "Abonos y fertilizantes"
                         },
                         new
                         {
                             Categoria_Id = 2,
                             Estado_Id = 1,
-                            Nombre = "Línea Blanca"
+                            Nombre = "Agroquímicos"
                         },
                         new
                         {
                             Categoria_Id = 3,
                             Estado_Id = 1,
-                            Nombre = "Computación"
+                            Nombre = "Cosecha"
                         },
                         new
                         {
                             Categoria_Id = 4,
                             Estado_Id = 1,
-                            Nombre = "Hogar"
+                            Nombre = "Herramientas"
                         },
                         new
                         {
                             Categoria_Id = 5,
                             Estado_Id = 1,
-                            Nombre = "Herramientas"
+                            Nombre = "Alimento animal"
                         },
                         new
                         {
                             Categoria_Id = 6,
                             Estado_Id = 1,
-                            Nombre = "Otros"
+                            Nombre = "Veterinaria"
                         });
                 });
 

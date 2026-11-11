@@ -138,7 +138,8 @@
          nueva, así no hay que mandar los descuentos por AJAX aparte. -->
     <select id="plantillaDescuentos" style="display:none;">
         <option value="">Sin descuento</option>
-        @foreach (var descuento in (List<TiendaMVC.Models.Descuento>)ViewBag.Descuentos)
+        @* Se omite el descuento de 0 % del catálogo: ya existe la opción "Sin descuento". *@
+        @foreach (var descuento in ((List<TiendaMVC.Models.Descuento>)ViewBag.Descuentos).Where(d => d.Porcentaje > 0))
         {
             <option value="@descuento.Descuento_Id" data-porcentaje="@descuento.Porcentaje">@descuento.Nombre (@descuento.Porcentaje.ToString("N2")%)</option>
         }

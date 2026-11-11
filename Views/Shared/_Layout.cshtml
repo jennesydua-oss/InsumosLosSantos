@@ -29,9 +29,12 @@
 
     // Controlador actual, para subrayar la opción activa del menú.
     var controladorActual = ViewContext.RouteData.Values["controller"]?.ToString();
+    var accionActual = ViewContext.RouteData.Values["action"]?.ToString();
 
+    // En Home solo se marca "Centro de control" en Index (no en las páginas de error).
     string ClaseMenu(string controlador) =>
-        string.Equals(controladorActual, controlador, StringComparison.OrdinalIgnoreCase)
+        string.Equals(controladorActual, controlador, StringComparison.OrdinalIgnoreCase) &&
+        (controlador != "Home" || string.Equals(accionActual, "Index", StringComparison.OrdinalIgnoreCase))
             ? "nav-link active"
             : "nav-link";
 }

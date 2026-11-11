@@ -84,15 +84,23 @@ var app = builder.Build();
 // Crear los usuarios y asignar sus roles.
 await IdentitySeeder.SeedAsync(app.Services);
 
-// Configuración de errores.
+// ---------- Manejo de errores ----------
+// Errores no controlados (500): se registran en el log y se muestra la vista
+// personalizada Views/Shared/Error.cshtml. Se usa también en Development para
+// que la vista se vea en la demo; el detalle técnico queda en el log
+// (ventana de salida / consola de Visual Studio), nunca en pantalla.
+app.UseExceptionHandler("/Home/Error");
+
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
 
-// Página personalizada para errores 404.
-app.UseStatusCodePagesWithReExecute("/Home/NoEncontrado");
+// Códigos de estado sin contenido (404, 400, 405...): vista personalizada.
+// No se aplica a la API (/api/...), que responde sus códigos tal cual (ej. 401).
+app.UseWhen(
+    contexto => !contexto.Request.Path.StartsWithSegments("/api"),
+    rama => rama.UseStatusCodePagesWithReExecute("/Home/Estado/{0}"));
 
 app.UseHttpsRedirection();
 app.UseRouting();

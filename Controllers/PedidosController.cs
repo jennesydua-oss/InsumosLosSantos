@@ -17,15 +17,18 @@ public class PedidosController : Controller
     private readonly TiendaContext _context;
     private readonly UserManager<Usuario> _userManager;
     private readonly ICalculadoraPedidos _calculadora;
+    private readonly ILogger<PedidosController> _logger;
 
     public PedidosController(
         TiendaContext context,
         UserManager<Usuario> userManager,
-        ICalculadoraPedidos calculadora)
+        ICalculadoraPedidos calculadora,
+        ILogger<PedidosController> logger)
     {
         _context = context;
         _userManager = userManager;
         _calculadora = calculadora;
+        _logger = logger;
     }
 
     // GET: Pedidos
@@ -273,6 +276,13 @@ public class PedidosController : Controller
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
 
+            _logger.LogInformation(
+                "Pedido #{PedidoId} registrado por {Usuario}: {Lineas} líneas, total {Total}.",
+                pedido.Pedido_Id,
+                usuario.Email,
+                detalles.Count,
+                pedido.Total);
+
             TempData["Mensaje"] = "El pedido se registró correctamente.";
 
             return RedirectToAction(
@@ -283,12 +293,15 @@ public class PedidosController : Controller
         {
             await transaction.RollbackAsync();
 
-            Console.WriteLine("ERROR AL REGISTRAR PEDIDO:");
-            Console.WriteLine(ex.ToString());
+            // El detalle técnico va al log; al usuario solo un mensaje claro.
+            _logger.LogError(
+                ex,
+                "Error al registrar un pedido para el cliente {ClienteId}.",
+                model.Cliente_Id);
 
             ModelState.AddModelError(
                 "",
-                "Error al registrar pedido: " + ex.GetBaseException().Message);
+                "No se pudo registrar el pedido. No se descontó inventario; intente de nuevo.");
 
             await CargarListasAsync(model);
             return View(model);

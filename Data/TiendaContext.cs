@@ -52,13 +52,14 @@ public partial class TiendaContext : IdentityDbContext<Usuario, Rol, int>
                 .HasForeignKey(d => d.Estado_Id)
                 .HasConstraintName("FK_Categorias_Estado");
 
+            // Categorías de un negocio de insumos agrícolas (mismas del Figma).
             entity.HasData(
-                new Categoria { Categoria_Id = 1, Nombre = "Electrónica", Estado_Id = 1 },
-                new Categoria { Categoria_Id = 2, Nombre = "Línea Blanca", Estado_Id = 1 },
-                new Categoria { Categoria_Id = 3, Nombre = "Computación", Estado_Id = 1 },
-                new Categoria { Categoria_Id = 4, Nombre = "Hogar", Estado_Id = 1 },
-                new Categoria { Categoria_Id = 5, Nombre = "Herramientas", Estado_Id = 1 },
-                new Categoria { Categoria_Id = 6, Nombre = "Otros", Estado_Id = 1 }
+                new Categoria { Categoria_Id = 1, Nombre = "Abonos y fertilizantes", Estado_Id = 1 },
+                new Categoria { Categoria_Id = 2, Nombre = "Agroquímicos", Estado_Id = 1 },
+                new Categoria { Categoria_Id = 3, Nombre = "Cosecha", Estado_Id = 1 },
+                new Categoria { Categoria_Id = 4, Nombre = "Herramientas", Estado_Id = 1 },
+                new Categoria { Categoria_Id = 5, Nombre = "Alimento animal", Estado_Id = 1 },
+                new Categoria { Categoria_Id = 6, Nombre = "Veterinaria", Estado_Id = 1 }
             );
         });
 

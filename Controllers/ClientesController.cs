@@ -22,10 +22,14 @@ public class ClientesController : Controller
         ["Tarrazú", "Dota", "León Cortés"];
 
     private readonly TiendaContext _context;
+    private readonly ILogger<ClientesController> _logger;
 
-    public ClientesController(TiendaContext context)
+    public ClientesController(
+        TiendaContext context,
+        ILogger<ClientesController> logger)
     {
         _context = context;
+        _logger = logger;
     }
 
     // ADMIN, VENTAS Y OPERACIONES.
@@ -172,6 +176,12 @@ public class ClientesController : Controller
 
         await _context.SaveChangesAsync();
 
+        _logger.LogInformation(
+            "Cliente creado: {Cedula} - {Nombre} por {Usuario}.",
+            viewModel.Cliente.Cedula,
+            viewModel.Cliente.Nombre,
+            User.Identity?.Name);
+
         TempData["SuccessMessage"] =
             "Cliente creado correctamente.";
 
@@ -246,6 +256,11 @@ public class ClientesController : Controller
 
         await _context.SaveChangesAsync();
 
+        _logger.LogInformation(
+            "Cliente actualizado: {Cedula} por {Usuario}.",
+            clienteDb.Cedula,
+            User.Identity?.Name);
+
         TempData["SuccessMessage"] =
             "Cliente actualizado correctamente.";
 
@@ -290,6 +305,11 @@ public class ClientesController : Controller
 
         await _context.SaveChangesAsync();
 
+        _logger.LogInformation(
+            "Cliente archivado: {Cedula} por {Usuario}.",
+            cliente.Cedula,
+            User.Identity?.Name);
+
         TempData["SuccessMessage"] =
             $"Archivaste a {cliente.Nombre}.";
 
@@ -312,6 +332,11 @@ public class ClientesController : Controller
         cliente.Estado_Id = 1;
 
         await _context.SaveChangesAsync();
+
+        _logger.LogInformation(
+            "Cliente restaurado: {Cedula} por {Usuario}.",
+            cliente.Cedula,
+            User.Identity?.Name);
 
         TempData["SuccessMessage"] =
             $"Restauraste a {cliente.Nombre}.";

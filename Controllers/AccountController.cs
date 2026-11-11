@@ -9,10 +9,14 @@ namespace TiendaMVC.Controllers;
 public class AccountController : Controller
 {
     private readonly SignInManager<Usuario> _signInManager;
+    private readonly ILogger<AccountController> _logger;
 
-    public AccountController(SignInManager<Usuario> signInManager)
+    public AccountController(
+        SignInManager<Usuario> signInManager,
+        ILogger<AccountController> logger)
     {
         _signInManager = signInManager;
+        _logger = logger;
     }
 
     [HttpGet]
@@ -40,6 +44,8 @@ public class AccountController : Controller
 
         if (usuario != null && usuario.Estado_Id != 1)
         {
+            _logger.LogWarning("Intento de ingreso de un usuario desactivado: {Email}.", model.Email);
+
             ModelState.AddModelError(
                 string.Empty,
                 "Este usuario está desactivado. Consulte con el administrador.");
@@ -55,6 +61,8 @@ public class AccountController : Controller
 
         if (resultado.Succeeded)
         {
+            _logger.LogInformation("Inicio de sesión: {Email}.", model.Email);
+
             if (!string.IsNullOrEmpty(returnUrl) &&
                 Url.IsLocalUrl(returnUrl))
             {
@@ -63,6 +71,9 @@ public class AccountController : Controller
 
             return RedirectToAction("Index", "Home");
         }
+
+        // No se registra la contraseña, solo el correo que se intentó.
+        _logger.LogWarning("Inicio de sesión fallido para {Email}.", model.Email);
 
         ModelState.AddModelError(
             string.Empty,
@@ -76,6 +87,8 @@ public class AccountController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
     {
+        _logger.LogInformation("Cierre de sesión: {Email}.", User.Identity?.Name);
+
         await _signInManager.SignOutAsync();
 
         return RedirectToAction("Login", "Account");

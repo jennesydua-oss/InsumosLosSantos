@@ -660,6 +660,80 @@ h1, h2, h3, h4, h5, h6,
     font-size: 13px;
 }
 
+/* ---------- Páginas de error (404 / 500), pantalla A22 del Figma ---------- */
+.pagina-error {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 68px - 30px - 56px);
+    padding: 16px 0;
+}
+
+.pagina-error__tarjeta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    max-width: 560px;
+    padding: 40px 44px;
+    background: var(--superficie-tarjeta);
+    border: 1px solid var(--borde-suave);
+    border-radius: 24px;
+    text-align: center;
+}
+
+.pagina-error__icono {
+    display: flex;
+    padding: 18px;
+    border-radius: 50%;
+    background: #f1eee4;
+}
+
+.pagina-error__icono--alerta {
+    background: #f6e9eb;
+}
+
+.pagina-error__titulo {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.pagina-error__texto {
+    margin: 0;
+    color: var(--texto-secundario);
+    font-size: 16px;
+}
+
+.pagina-error__codigo {
+    margin: 0;
+    color: var(--texto-tenue);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.pagina-error__referencia {
+    margin: 0;
+    color: var(--texto-tenue);
+    font-size: 12px;
+    word-break: break-all;
+}
+
+.pagina-error__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    padding-top: 4px;
+}
+
+@media (max-width: 575.98px) {
+    .pagina-error__tarjeta {
+        padding: 28px 20px;
+    }
+}
+
 /* ---------- Pestañas y etiquetas ---------- */
 .nav-tabs {
     --bs-nav-tabs-border-width: 0;

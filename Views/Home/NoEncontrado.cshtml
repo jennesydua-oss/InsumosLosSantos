@@ -1,12 +1,26 @@
 @{
-    ViewData["Title"] = "No encontrado";
+    ViewData["Title"] = "Página no encontrada";
 }
 
-<div class="form-card p-4">
-    <h1 class="h3">No encontramos esa página</h1>
-    <p>Puede que lo hayan archivado o que el enlace esté mal escrito.</p>
-    <div class="d-flex gap-2">
-        <a class="btn btn-primary" asp-controller="Productos" asp-action="Index">Productos</a>
-        <a class="btn btn-outline-secondary" asp-controller="Clientes" asp-action="Index">Clientes</a>
+@* Diseño: pantalla A22 "Página no encontrada (404)" del Figma. *@
+<div class="pagina-error">
+    <div class="pagina-error__tarjeta">
+        <span class="pagina-error__icono">
+            <img src="~/img/icono-busqueda-grande.svg" alt="" width="32" height="32" />
+        </span>
+
+        <h1 class="pagina-error__titulo">No encontramos esa página</h1>
+
+        <p class="pagina-error__texto">
+            Puede que la hayan archivado o que el enlace esté mal escrito.
+            Revisá el catálogo o buscá el producto por su nombre.
+        </p>
+
+        <p class="pagina-error__codigo">Código 404: página no encontrada</p>
+
+        <div class="pagina-error__acciones">
+            <a class="btn btn-primary" asp-controller="Productos" asp-action="Index">Volver a productos</a>
+            <a class="btn btn-outline-secondary" asp-controller="Home" asp-action="Index">Ir al inicio</a>
+        </div>
     </div>
 </div>

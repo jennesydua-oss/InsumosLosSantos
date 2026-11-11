@@ -67,6 +67,19 @@ Menu **Inventario** (solo **Administrador** y **Operaciones**; Ventas recibe "Ac
 La tabla se crea con la migracion `AgregarMovimientosInventario`. Si ya tenia la base creada,
 solo ejecute de nuevo `Update-Database`.
 
+## Manejo de errores y logging (Hito 2)
+
+- **404**: vista personalizada `Views/Home/NoEncontrado.cshtml` para rutas que no existen o registros que no
+  se encuentran (`NotFound()`). Configurado con `UseStatusCodePagesWithReExecute("/Home/Estado/{0}")`.
+- **500**: vista personalizada `Views/Shared/Error.cshtml` con `UseExceptionHandler("/Home/Error")`.
+  Se usa tambien en Development para poder mostrarla en la demo. El usuario solo ve un mensaje amable
+  y un codigo de referencia; el detalle tecnico (excepcion y stack trace) queda en el log.
+- **API**: no usa esas paginas; responde sus codigos tal cual (`401`, `404`) y, ante un error, JSON (ProblemDetails).
+- **Demo del 500**: con sesion de **Administrador** abrir `/Home/ProbarError` (lanza un error a proposito).
+- **Logging** con `ILogger` (ventana *Salida* de Visual Studio o consola): inicios de sesion (exitosos, fallidos
+  y de usuarios desactivados), altas, cambios y archivado de productos y clientes, cambios de precio,
+  pedidos registrados, movimientos de inventario, 404 y errores no controlados con su referencia.
+
 ### Usuarios de prueba
 
 | Usuario | Contrasena | Rol |

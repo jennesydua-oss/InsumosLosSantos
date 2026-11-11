@@ -20,11 +20,16 @@ public class ProductosController : Controller
 
     private readonly TiendaContext _context;
     private readonly IWebHostEnvironment _env;
+    private readonly ILogger<ProductosController> _logger;
 
-    public ProductosController(TiendaContext context, IWebHostEnvironment env)
+    public ProductosController(
+        TiendaContext context,
+        IWebHostEnvironment env,
+        ILogger<ProductosController> logger)
     {
         _context = context;
         _env = env;
+        _logger = logger;
     }
 
     // ADMIN, VENTAS Y OPERACIONES.
@@ -178,6 +183,12 @@ public class ProductosController : Controller
         _context.Add(viewModel.Producto);
         await _context.SaveChangesAsync();
 
+        _logger.LogInformation(
+            "Producto creado: {Codigo} - {Nombre} por {Usuario}.",
+            viewModel.Producto.Codigo,
+            viewModel.Producto.Nombre,
+            User.Identity?.Name);
+
         TempData["SuccessMessage"] = "Producto creado correctamente.";
 
         return RedirectToAction(nameof(Index));
@@ -258,6 +269,11 @@ public class ProductosController : Controller
 
         await _context.SaveChangesAsync();
 
+        _logger.LogInformation(
+            "Producto actualizado: {Codigo} por {Usuario}.",
+            productoDb.Codigo,
+            User.Identity?.Name);
+
         TempData["SuccessMessage"] = "Producto actualizado correctamente.";
 
         return RedirectToAction(nameof(Index));
@@ -310,9 +326,17 @@ public class ProductosController : Controller
             return View(viewModel);
         }
 
+        var precioAnterior = producto.Precio;
         producto.Precio = viewModel.PrecioNuevo;
 
         await _context.SaveChangesAsync();
+
+        _logger.LogInformation(
+            "Precio de {Codigo} cambiado de {Antes} a {Despues} por {Usuario}.",
+            producto.Codigo,
+            precioAnterior,
+            producto.Precio,
+            User.Identity?.Name);
 
         TempData["SuccessMessage"] =
             $"Precio de {producto.Nombre} actualizado.";
@@ -361,6 +385,11 @@ public class ProductosController : Controller
 
         await _context.SaveChangesAsync();
 
+        _logger.LogInformation(
+            "Producto archivado: {Codigo} por {Usuario}.",
+            producto.Codigo,
+            User.Identity?.Name);
+
         TempData["SuccessMessage"] = $"Archivaste {producto.Nombre}.";
 
         return RedirectToAction(nameof(Index));
@@ -382,6 +411,11 @@ public class ProductosController : Controller
         producto.Estado_Id = 1;
 
         await _context.SaveChangesAsync();
+
+        _logger.LogInformation(
+            "Producto restaurado: {Codigo} por {Usuario}.",
+            producto.Codigo,
+            User.Identity?.Name);
 
         TempData["SuccessMessage"] = $"Restauraste {producto.Nombre}.";
 

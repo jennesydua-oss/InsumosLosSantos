@@ -1,14 +1,44 @@
 @model ErrorViewModel
 @{
-    ViewData["Title"] = "Error";
+    ViewData["Title"] = Model.EsErrorDelServidor ? "Error del sistema" : "Solicitud no válida";
 }
 
-<h1 class="text-danger">Error.</h1>
-<h2 class="text-danger">Ocurrio un error al procesar la solicitud.</h2>
+@* Vista de error personalizada (500 y otros códigos). Mismo estilo que la 404 del Figma.
+   Nunca muestra el detalle técnico: ese queda en el log con la referencia RequestId. *@
+<div class="pagina-error">
+    <div class="pagina-error__tarjeta">
+        <span class="pagina-error__icono pagina-error__icono--alerta">
+            <img src="~/img/icono-alerta.svg" alt="" width="32" height="32" />
+        </span>
 
-@if (Model.ShowRequestId)
-{
-    <p>
-        <strong>Request ID:</strong> <code>@Model.RequestId</code>
-    </p>
-}
+        @if (Model.EsErrorDelServidor)
+        {
+            <h1 class="pagina-error__titulo">Algo salió mal de nuestro lado</h1>
+            <p class="pagina-error__texto">
+                No pudimos completar lo que pediste. Ya quedó registrado para revisarlo.
+                Probá de nuevo en un momento; si vuelve a pasar, avisale al administrador.
+            </p>
+            <p class="pagina-error__codigo">Código @Model.Codigo: error interno del servidor</p>
+        }
+        else
+        {
+            <h1 class="pagina-error__titulo">No pudimos procesar la solicitud</h1>
+            <p class="pagina-error__texto">
+                El enlace o los datos enviados no son válidos. Volvé a la página anterior e intentalo otra vez.
+            </p>
+            <p class="pagina-error__codigo">Código @Model.Codigo</p>
+        }
+
+        @if (Model.ShowRequestId)
+        {
+            <p class="pagina-error__referencia">
+                Referencia: <code>@Model.RequestId</code>
+            </p>
+        }
+
+        <div class="pagina-error__acciones">
+            <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Volver al inicio</a>
+            <a class="btn btn-outline-secondary" href="javascript:history.back()">Página anterior</a>
+        </div>
+    </div>
+</div>
