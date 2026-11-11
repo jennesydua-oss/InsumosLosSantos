@@ -1,62 +1,113 @@
 @model ProductoFormViewModel
+@{
+    var imagenActual = Model.Producto?.Imagen;
+}
 
-<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-<div class="row g-3">
-    <div class="col-md-4">
-        <label asp-for="Producto.Codigo" class="form-label"></label>
-        <input asp-for="Producto.Codigo" class="form-control" />
-        <span asp-validation-for="Producto.Codigo" class="text-danger"></span>
+@* Campos del producto (pantalla A10 "Nuevo producto" del Figma). Se usa en Create y Edit. *@
+<div asp-validation-summary="ModelOnly" class="alert alert-danger aviso"></div>
+
+<label class="subir-foto" for="ImagenArchivo">
+    <span class="subir-foto__vista" id="vistaFoto">
+        @if (!string.IsNullOrWhiteSpace(imagenActual))
+        {
+            <img src="@imagenActual" alt="" />
+        }
+        else
+        {
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="3" stroke="#1F3A2B" stroke-width="1.8" />
+                <circle cx="9" cy="10" r="2" stroke="#1F3A2B" stroke-width="1.8" />
+                <path d="M21 16L16 11L7 20" stroke="#1F3A2B" stroke-width="1.8" stroke-linejoin="round" />
+            </svg>
+        }
+    </span>
+    <span class="subir-foto__textos">
+        <span class="subir-foto__titulo" id="tituloFoto">
+            @(string.IsNullOrWhiteSpace(imagenActual) ? "Agregá una foto del producto" : "Cambiar la foto del producto")
+        </span>
+        <span class="subir-foto__ayuda">Tocá para buscarla, JPG o PNG</span>
+    </span>
+    <input asp-for="ImagenArchivo" type="file" accept=".jpg,.jpeg,.png" class="subir-foto__campo" />
+</label>
+<span asp-validation-for="ImagenArchivo" class="text-danger small d-block mt-1"></span>
+
+<div class="campos">
+    <div class="campos__completo">
+        <label asp-for="Producto.Nombre" class="form-label">Nombre</label>
+        <input asp-for="Producto.Nombre" class="form-control" placeholder="Ej: Fertilizante cafetalero 20-3-20" />
+        <span asp-validation-for="Producto.Nombre" class="text-danger small"></span>
     </div>
-    <div class="col-md-8">
-        <label asp-for="Producto.Nombre" class="form-label"></label>
-        <input asp-for="Producto.Nombre" class="form-control" />
-        <span asp-validation-for="Producto.Nombre" class="text-danger"></span>
+
+    <div>
+        <label asp-for="Producto.Codigo" class="form-label">Código</label>
+        <input asp-for="Producto.Codigo" class="form-control" placeholder="Ej: FE-2032" />
+        <span asp-validation-for="Producto.Codigo" class="text-danger small"></span>
     </div>
-    <div class="col-md-6">
-        <label asp-for="Producto.Categoria_Id" class="form-label"></label>
+    <div>
+        <label asp-for="Producto.Categoria_Id" class="form-label">Categoría</label>
         <select asp-for="Producto.Categoria_Id" asp-items="Model.Categorias" class="form-select">
-            <option value="0">Seleccione una categoría</option>
+            <option value="0">Elegí una</option>
         </select>
-        <span asp-validation-for="Producto.Categoria_Id" class="text-danger"></span>
+        <span asp-validation-for="Producto.Categoria_Id" class="text-danger small"></span>
     </div>
-    <div class="col-md-6">
-        <label asp-for="Producto.Unidad" class="form-label"></label>
-        <input asp-for="Producto.Unidad" class="form-control" placeholder="Saco de 46 kg" />
-        <span asp-validation-for="Producto.Unidad" class="text-danger"></span>
+
+    <div class="campos__completo">
+        <label asp-for="Producto.Unidad" class="form-label">Presentación</label>
+        <input asp-for="Producto.Unidad" class="form-control" placeholder="Ej: Saco de 46 kg" />
+        <span asp-validation-for="Producto.Unidad" class="text-danger small"></span>
     </div>
-    <div class="col-md-4">
-        <label asp-for="Producto.Precio" class="form-label"></label>
-        <input asp-for="Producto.Precio" class="form-control" type="number" step="0.01" />
-        <span asp-validation-for="Producto.Precio" class="text-danger"></span>
+
+    <div>
+        <label asp-for="Producto.Precio" class="form-label">Precio (₡)</label>
+        <input asp-for="Producto.Precio" class="form-control" type="number" step="0.01" placeholder="0" />
+        <span asp-validation-for="Producto.Precio" class="text-danger small"></span>
     </div>
-    <div class="col-md-4">
-        <label asp-for="Producto.Impuesto" class="form-label"></label>
+    <div>
+        <label asp-for="Producto.Impuesto" class="form-label">Impuesto</label>
         <select asp-for="Producto.Impuesto" asp-items="Model.Impuestos" class="form-select"></select>
-        <span asp-validation-for="Producto.Impuesto" class="text-danger"></span>
+        <span asp-validation-for="Producto.Impuesto" class="text-danger small"></span>
     </div>
-    <div class="col-md-4">
-        <label asp-for="Producto.Estado_Id" class="form-label"></label>
+
+    <div>
+        <label asp-for="Producto.Stock" class="form-label">Existencias</label>
+        <input asp-for="Producto.Stock" class="form-control" type="number" placeholder="0" />
+        <span asp-validation-for="Producto.Stock" class="text-danger small"></span>
+    </div>
+    <div>
+        <label asp-for="Producto.Stock_Minimo" class="form-label">Mínimo en bodega</label>
+        <input asp-for="Producto.Stock_Minimo" class="form-control" type="number" placeholder="0" />
+        <span asp-validation-for="Producto.Stock_Minimo" class="text-danger small"></span>
+    </div>
+
+    <div>
+        <label asp-for="Producto.Ubicacion" class="form-label">Estante</label>
+        <input asp-for="Producto.Ubicacion" class="form-control" placeholder="Ej: B-2" />
+        <span asp-validation-for="Producto.Ubicacion" class="text-danger small"></span>
+    </div>
+    <div>
+        <label asp-for="Producto.Estado_Id" class="form-label">Estado</label>
         <select asp-for="Producto.Estado_Id" asp-items="Model.Estados" class="form-select"></select>
-        <span asp-validation-for="Producto.Estado_Id" class="text-danger"></span>
-    </div>
-    <div class="col-md-4">
-        <label asp-for="Producto.Stock" class="form-label"></label>
-        <input asp-for="Producto.Stock" class="form-control" type="number" />
-        <span asp-validation-for="Producto.Stock" class="text-danger"></span>
-    </div>
-    <div class="col-md-4">
-        <label asp-for="Producto.Stock_Minimo" class="form-label"></label>
-        <input asp-for="Producto.Stock_Minimo" class="form-control" type="number" />
-        <span asp-validation-for="Producto.Stock_Minimo" class="text-danger"></span>
-    </div>
-    <div class="col-md-4">
-        <label asp-for="Producto.Ubicacion" class="form-label"></label>
-        <input asp-for="Producto.Ubicacion" class="form-control" placeholder="B-2" />
-        <span asp-validation-for="Producto.Ubicacion" class="text-danger"></span>
-    </div>
-    <div class="col-12">
-        <label asp-for="ImagenArchivo" class="form-label">Foto (JPG o PNG)</label>
-        <input asp-for="ImagenArchivo" class="form-control" type="file" accept=".jpg,.jpeg,.png" />
-        <span asp-validation-for="ImagenArchivo" class="text-danger"></span>
+        <span asp-validation-for="Producto.Estado_Id" class="text-danger small"></span>
     </div>
 </div>
+
+<script>
+    // Vista previa de la foto elegida (solo visual; la validación la hace el servidor).
+    document.addEventListener('DOMContentLoaded', function () {
+        var campo = document.getElementById('ImagenArchivo');
+        if (!campo) return;
+
+        campo.addEventListener('change', function () {
+            var archivo = campo.files && campo.files[0];
+            if (!archivo) return;
+
+            var vista = document.getElementById('vistaFoto');
+            var img = document.createElement('img');
+            img.alt = '';
+            img.src = URL.createObjectURL(archivo);
+            vista.innerHTML = '';
+            vista.appendChild(img);
+            document.getElementById('tituloFoto').textContent = archivo.name;
+        });
+    });
+</script>

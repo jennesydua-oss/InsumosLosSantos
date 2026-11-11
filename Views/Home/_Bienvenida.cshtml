@@ -1,0 +1,66 @@
+@model HomeDashboardViewModel
+@{
+    var primerNombre = Model.NombreUsuario.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "";
+
+    // Pasos de la guía según el rol (pantallas A03, V02 y O02 del Figma).
+    (string Titulo, string Texto)[] pasos;
+    string introduccion;
+
+    if (Model.EsAdministrador)
+    {
+        introduccion = "Este es tu centro de control. Desde acá ves cómo va AgroSantos y decidís lo importante.";
+        pasos = new[]
+        {
+            ("Revisá lo que necesita tu atención", "Los productos agotados o bajo el mínimo, cada uno con su botón."),
+            ("Mirá la actividad reciente", "Pedidos registrados y entradas o salidas de bodega."),
+            ("Andá a cualquier módulo", "Usá los accesos rápidos o el menú de arriba.")
+        };
+    }
+    else if (Model.PuedeVender)
+    {
+        introduccion = "Este es tu espacio de trabajo. En tres pasos ves cómo vender con AgroSantos.";
+        pasos = new[]
+        {
+            ("Creá un pedido", "Entrá a Pedidos, Nuevo pedido, y elegí el cliente."),
+            ("Buscá productos al escribir", "Los totales se calculan solos con la API."),
+            ("Revisá tus pedidos", "Cada pedido queda guardado con sus totales.")
+        };
+    }
+    else
+    {
+        introduccion = "Este es tu espacio de bodega. En tres pasos ves cómo llevar el inventario.";
+        pasos = new[]
+        {
+            ("Revisá lo que se está acabando", "Los productos agotados o bajo el mínimo salen primero."),
+            ("Registrá entradas y salidas", "En Inventario, con una nota de la factura o el motivo."),
+            ("Consultá los pedidos", "Para saber qué mercadería tiene que salir.")
+        };
+    }
+}
+
+<div class="modal fade" id="bienvenida" tabindex="-1" aria-labelledby="bienvenidaTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bienvenida">
+            <h2 class="bienvenida__titulo" id="bienvenidaTitulo">Hola, @primerNombre</h2>
+            <p class="bienvenida__texto">@introduccion</p>
+
+            <ol class="bienvenida__pasos">
+                @for (var i = 0; i < pasos.Length; i++)
+                {
+                    <li class="bienvenida__paso">
+                        <span class="bienvenida__numero" aria-hidden="true">@(i + 1)</span>
+                        <div>
+                            <div class="bienvenida__paso-titulo">@pasos[i].Titulo</div>
+                            <div class="bienvenida__paso-texto">@pasos[i].Texto</div>
+                        </div>
+                    </li>
+                }
+            </ol>
+
+            <div class="bienvenida__acciones">
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Empezar</button>
+                <button type="button" class="btn btn-link" data-bs-dismiss="modal">Saltar la guía</button>
+            </div>
+        </div>
+    </div>
+</div>

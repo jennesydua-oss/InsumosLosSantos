@@ -1,0 +1,344 @@
+/* Centro de control (pantalla A04 del Figma) y ventana de bienvenida (A03). */
+
+.panel__encabezado {
+    margin-bottom: 20px;
+}
+
+.panel__fecha {
+    color: var(--texto-secundario);
+    font-size: 15px;
+}
+
+.panel__saludo {
+    margin: 2px 0 6px;
+    font-size: 32px;
+    font-weight: 700;
+}
+
+.panel__resumen {
+    margin: 0 0 4px;
+    color: var(--texto-secundario);
+    font-size: 18px;
+}
+
+.panel__resumen strong {
+    color: var(--texto-principal);
+    font-weight: 700;
+}
+
+.panel__totales {
+    margin: 0;
+    color: var(--texto-secundario);
+    font-size: 14px;
+}
+
+.panel__totales a {
+    color: var(--texto-principal);
+    font-weight: 600;
+}
+
+.panel__grilla {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+@media (max-width: 991.98px) {
+    .panel__grilla {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.panel__columna {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* ---------- Tarjetas ---------- */
+.tarjeta-panel {
+    padding: 18px 20px;
+    background: var(--superficie-tarjeta);
+    border: 1px solid var(--borde-suave);
+    border-radius: var(--radio-tarjeta);
+}
+
+.tarjeta-panel__titulo {
+    margin: 0 0 10px;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.tarjeta-panel__nota {
+    color: var(--texto-tenue);
+    font-size: 13px;
+}
+
+.tarjeta-panel__vacio {
+    margin: 0;
+    color: var(--texto-secundario);
+}
+
+.tarjeta-panel__mas {
+    display: inline-block;
+    margin-top: 10px;
+    font-weight: 600;
+}
+
+/* ---------- Necesita tu atención ---------- */
+.atencion {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 0;
+    border-top: 1px solid var(--borde-suave);
+}
+
+.atencion__icono {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: #f5ecd9;
+    color: var(--estado-atencion);
+    font-weight: 700;
+}
+
+.atencion__icono--agotado {
+    background: #f6e9eb;
+    color: var(--marca-vino);
+}
+
+.atencion__datos {
+    flex: 1;
+    min-width: 0;
+}
+
+.atencion__titulo {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.atencion__detalle {
+    color: var(--texto-secundario);
+    font-size: 14px;
+}
+
+/* ---------- Actividad ---------- */
+.actividad {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.actividad__item {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 6px 0;
+    font-size: 15px;
+}
+
+.actividad__item a {
+    color: var(--texto-principal);
+    text-decoration: none;
+}
+
+.actividad__item a:hover {
+    text-decoration: underline;
+}
+
+.actividad__hora {
+    flex-shrink: 0;
+    width: 46px;
+    color: var(--texto-secundario);
+    font-variant-numeric: tabular-nums;
+}
+
+.actividad__punto {
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--marca-bosque);
+    transform: translateY(-1px);
+}
+
+.actividad__punto--entrada {
+    background: var(--estado-exito);
+}
+
+.actividad__punto--salida {
+    background: var(--marca-vino);
+}
+
+/* ---------- Accesos rápidos ---------- */
+.accesos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* ---------- Pedidos por zona ---------- */
+.zonas {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.zonas__item {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr) 28px;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 0;
+    font-size: 15px;
+}
+
+.zonas__nombre {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.zonas__barra {
+    height: 8px;
+    border-radius: 4px;
+    background: var(--superficie-salvia);
+    overflow: hidden;
+}
+
+.zonas__barra span {
+    display: block;
+    height: 100%;
+    border-radius: 4px;
+    background: var(--marca-bosque);
+}
+
+.zonas__cantidad {
+    text-align: right;
+    font-weight: 700;
+}
+
+/* ---------- Cifras ---------- */
+.panel__cifras {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.panel__cifra-etiqueta {
+    color: var(--texto-secundario);
+    font-size: 14px;
+}
+
+.panel__cifra {
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.panel__cifra--alerta {
+    color: var(--marca-vino);
+}
+
+.panel__ver-guia {
+    align-self: flex-start;
+    padding: 0;
+}
+
+@media (max-width: 575.98px) {
+    .panel__saludo {
+        font-size: 26px;
+    }
+
+    .panel__resumen {
+        font-size: 16px;
+    }
+
+    /* En celular el botón baja debajo del texto para que no se apriete. */
+    .atencion {
+        flex-wrap: wrap;
+        row-gap: 8px;
+    }
+
+    .atencion__datos {
+        flex: 1 1 calc(100% - 48px);
+    }
+
+    .atencion .btn {
+        margin-left: 48px;
+    }
+
+    .zonas__item {
+        grid-template-columns: 90px minmax(0, 1fr) 24px;
+    }
+}
+
+/* ---------- Ventana de bienvenida ---------- */
+.modal-backdrop.show {
+    opacity: 0.35;
+    background: var(--marca-bosque);
+}
+
+.bienvenida {
+    padding: 28px 30px;
+    border: 0;
+    border-radius: 24px;
+    background: var(--superficie-tarjeta);
+}
+
+.bienvenida__titulo {
+    margin: 0 0 8px;
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.bienvenida__texto {
+    margin: 0 0 18px;
+    color: var(--texto-secundario);
+}
+
+.bienvenida__pasos {
+    margin: 0 0 20px;
+    padding: 0;
+    list-style: none;
+}
+
+.bienvenida__paso {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+.bienvenida__numero {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--superficie-salvia);
+    color: var(--marca-bosque);
+    font-weight: 700;
+}
+
+.bienvenida__paso-titulo {
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.bienvenida__paso-texto {
+    color: var(--texto-secundario);
+    font-size: 15px;
+}
+
+.bienvenida__acciones {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}

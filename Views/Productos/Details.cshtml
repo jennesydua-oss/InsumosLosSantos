@@ -1,66 +1,31 @@
 @model Producto
 @{
-    ViewData["Title"] = "Detalle producto";
+    ViewData["Title"] = Model.Nombre;
 }
 
-<div class="form-card p-4">
-    <h1 class="h3">@Model.Nombre</h1>
-    <dl class="row mb-0">
-        <dt class="col-sm-3">Código</dt>
-        <dd class="col-sm-9">@Model.Codigo</dd>
-        <dt class="col-sm-3">Categoría</dt>
-        <dd class="col-sm-9">@Model.Categoria?.Nombre</dd>
-        <dt class="col-sm-3">Presentación</dt>
-        <dd class="col-sm-9">@Model.Unidad</dd>
-        <dt class="col-sm-3">Precio</dt>
-        <dd class="col-sm-9">@($"₡{Model.Precio:N2}") por unidad</dd>
-        <dt class="col-sm-3">Impuesto</dt>
-        <dd class="col-sm-9">IVA @Model.Impuesto.ToString("0.##") %</dd>
-        <dt class="col-sm-3">Existencias</dt>
-        <dd class="col-sm-9">
-            @if (Model.Stock == 0)
-            {
-                <span>Agotado. El mínimo es @Model.Stock_Minimo.</span>
-            }
-            else
-            {
-                <span>@Model.Stock en @(string.IsNullOrWhiteSpace(Model.Ubicacion) ? "bodega" : "el estante " + Model.Ubicacion). El mínimo es @Model.Stock_Minimo.</span>
-            }
-        </dd>
-        <dt class="col-sm-3">Estado</dt>
-        <dd class="col-sm-9">@Model.Estado?.Nombre</dd>
-        <dt class="col-sm-3">Foto</dt>
-        <dd class="col-sm-9">
-            @if (!string.IsNullOrWhiteSpace(Model.Imagen))
-            {
-                <img src="@Model.Imagen" alt="@Model.Nombre" class="img-thumbnail" style="max-height: 120px;" />
-            }
-            else
-            {
-                <span class="text-muted">Sin foto</span>
-            }
-        </dd>
-    </dl>
-    <div class="mt-3 d-flex gap-2">
-        @if (User.IsInRole("Administrador"))
-        {
-            <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.Producto_Id">Editar</a>
-            <a class="btn btn-outline-primary" asp-action="CambiarPrecio" asp-route-id="@Model.Producto_Id">Cambiar precio</a>
-            @if (Model.Estado_Id == 1)
-            {
-                <a class="btn btn-outline-danger" asp-action="Archivar" asp-route-id="@Model.Producto_Id">Archivar</a>
-            }
-            else
-            {
-                <form asp-action="Restaurar" asp-route-id="@Model.Producto_Id" method="post">
-                    <button type="submit" class="btn btn-outline-success">Restaurar</button>
-                </form>
-            }
-        }
-        @if (User.IsInRole("Administrador") || User.IsInRole("Operaciones"))
-        {
-            <a class="btn btn-outline-primary" asp-controller="Inventario" asp-action="Index" asp-route-productoId="@Model.Producto_Id">Ajustar stock</a>
-        }
-        <a class="btn btn-outline-secondary" asp-action="Index">Volver</a>
+<link rel="stylesheet" href="~/css/catalogo.css" asp-append-version="true" />
+
+@* Misma ficha que el panel derecho de la lista de Productos. *@
+<div class="detalle-producto">
+    <a class="btn btn-link detalle-producto__volver" asp-action="Index" asp-route-seleccionado="@Model.Producto_Id">← Volver a productos</a>
+
+    <div class="catalogo__ficha">
+        <partial name="_Ficha" model="Model" />
     </div>
 </div>
+
+<style>
+    .detalle-producto {
+        max-width: 560px;
+        margin: 0 auto;
+    }
+
+    .detalle-producto__volver {
+        padding-left: 0;
+        margin-bottom: 8px;
+    }
+
+    .detalle-producto .catalogo__ficha {
+        position: static;
+    }
+</style>

@@ -2,6 +2,7 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TiendaMVC.Data;
@@ -17,36 +18,139 @@ public class HomeController : Controller
 {
     private readonly TiendaContext _context;
     private readonly ILogger<HomeController> _logger;
+    private readonly UserManager<Usuario> _userManager;
 
-    public HomeController(TiendaContext context, ILogger<HomeController> logger)
+    public HomeController(
+        TiendaContext context,
+        ILogger<HomeController> logger,
+        UserManager<Usuario> userManager)
     {
         _context = context;
         _logger = logger;
+        _userManager = userManager;
     }
 
+    // Centro de control: solo consulta datos (no modifica nada).
     public async Task<IActionResult> Index()
     {
+        var hoy = DateTime.Today;
+        var manana = hoy.AddDays(1);
+        var hace30Dias = hoy.AddDays(-30);
+
+        var usuario = await _userManager.GetUserAsync(User);
+
+        var productosActivos = _context.Productos
+            .AsNoTracking()
+            .Where(p => p.Estado_Id == 1);
+
+        var pedidosHoy = _context.Pedidos
+            .AsNoTracking()
+            .Where(p => p.Fecha >= hoy && p.Fecha < manana);
+
         var model = new HomeDashboardViewModel
         {
-            ProductosActivos = await _context.Productos.CountAsync(p => p.Estado_Id == 1),
+            NombreUsuario = usuario?.Nombre ?? User.Identity?.Name ?? "",
+            RolVisible =
+                User.IsInRole("Administrador") ? "Administración" :
+                User.IsInRole("Ventas") ? "Ventas" : "Operaciones",
+            Ahora = DateTime.Now,
 
-            BajoMinimo = await _context.Productos.CountAsync(p =>
-                p.Estado_Id == 1 &&
-                p.Stock > 0 &&
-                p.Stock <= p.Stock_Minimo),
+            VentasHoy = await pedidosHoy.SumAsync(p => (decimal?)p.Total) ?? 0,
+            PedidosHoy = await pedidosHoy.CountAsync(),
 
-            Agotados = await _context.Productos.CountAsync(p =>
-                p.Estado_Id == 1 &&
-                p.Stock == 0),
+            ProductosActivos = await productosActivos.CountAsync(),
+            BajoMinimo = await productosActivos.CountAsync(p => p.Stock > 0 && p.Stock <= p.Stock_Minimo),
+            Agotados = await productosActivos.CountAsync(p => p.Stock == 0),
+            ClientesActivos = await _context.Clientes.CountAsync(c => c.Estado_Id == 1),
+            PedidosRegistrados = await _context.Pedidos.CountAsync(),
 
-            ClientesActivos = await _context.Clientes.CountAsync(c =>
-                c.Estado_Id == 1),
-
-            PedidosRegistrados = await _context.Pedidos.CountAsync()
+            EsAdministrador = User.IsInRole("Administrador"),
+            PuedeVender = User.IsInRole("Administrador") || User.IsInRole("Ventas"),
+            PuedeGestionarInventario = User.IsInRole("Administrador") || User.IsInRole("Operaciones")
         };
+
+        // Necesita tu atención: primero los agotados, luego los más lejos del mínimo.
+        model.Atencion = await productosActivos
+            .Where(p => p.Stock <= p.Stock_Minimo)
+            .OrderBy(p => p.Stock == 0 ? 0 : 1)
+            .ThenBy(p => p.Stock_Minimo == 0 ? 1.0 : (double)p.Stock / p.Stock_Minimo)
+            .Take(4)
+            .Select(p => new AtencionItem
+            {
+                Producto_Id = p.Producto_Id,
+                Nombre = p.Nombre,
+                Ubicacion = p.Ubicacion,
+                Stock = p.Stock,
+                Stock_Minimo = p.Stock_Minimo
+            })
+            .ToListAsync();
+
+        // Actividad reciente: pedidos y movimientos manuales de inventario.
+        // (Las salidas por venta no se repiten: ya aparecen como pedido.)
+        var ultimosPedidos = await _context.Pedidos
+            .AsNoTracking()
+            .OrderByDescending(p => p.Fecha)
+            .Take(6)
+            .Select(p => new
+            {
+                p.Pedido_Id,
+                p.Fecha,
+                p.Total,
+                Usuario = p.Usuario!.Nombre,
+                Cliente = p.Cliente!.Nombre
+            })
+            .ToListAsync();
+
+        var ultimosMovimientos = await _context.MovimientosInventario
+            .AsNoTracking()
+            .Where(m => m.Tipo != TiposMovimiento.Venta)
+            .OrderByDescending(m => m.Fecha)
+            .Take(6)
+            .Select(m => new
+            {
+                m.Fecha,
+                m.Tipo,
+                m.Cantidad,
+                Producto = m.Producto!.Nombre,
+                Usuario = m.Usuario!.Nombre
+            })
+            .ToListAsync();
+
+        model.Actividad = ultimosPedidos
+            .Select(p => new ActividadItem
+            {
+                Fecha = p.Fecha,
+                Tipo = "pedido",
+                Pedido_Id = p.Pedido_Id,
+                Texto = $"{p.Usuario} registró el pedido #{p.Pedido_Id} a {p.Cliente} por {Colones(p.Total)}"
+            })
+            .Concat(ultimosMovimientos.Select(m => new ActividadItem
+            {
+                Fecha = m.Fecha,
+                Tipo = m.Tipo == TiposMovimiento.Entrada ? "entrada" : "salida",
+                Texto = m.Tipo == TiposMovimiento.Entrada
+                    ? $"{m.Usuario} recibió {m.Cantidad} de {m.Producto}"
+                    : $"{m.Usuario} sacó {m.Cantidad} de {m.Producto}"
+            }))
+            .OrderByDescending(a => a.Fecha)
+            .Take(6)
+            .ToList();
+
+        // Pedidos de los últimos 30 días agrupados por la zona del cliente.
+        model.PedidosPorZona = await _context.Pedidos
+            .AsNoTracking()
+            .Where(p => p.Fecha >= hace30Dias)
+            .GroupBy(p => p.Cliente!.Zona)
+            .Select(g => new ZonaItem { Zona = g.Key, Pedidos = g.Count() })
+            .OrderByDescending(z => z.Pedidos)
+            .ToListAsync();
 
         return View(model);
     }
+
+    // Formato de colones como en el diseño: ₡53 540.
+    private static string Colones(decimal monto) =>
+        "₡" + Math.Round(monto).ToString("N0").Replace(",", " ");
 
     // 404 directo (por ejemplo, desde un NotFound() de un controlador).
     [AllowAnonymous]

@@ -1,63 +1,228 @@
 @model HomeDashboardViewModel
-
+@using System.Globalization
 @{
     ViewData["Title"] = "Centro de control";
+
+    var cultura = new CultureInfo("es-CR");
+    var fecha = Model.Ahora.ToString("dddd d 'de' MMMM", cultura);
+    fecha = char.ToUpper(fecha[0]) + fecha[1..];
+
+    string Colones(decimal monto) => "₡" + Math.Round(monto).ToString("N0").Replace(",", " ");
+
+    var primerNombre = Model.NombreUsuario.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "";
+
+    string resumenAtencion = Model.TotalAtencion switch
+    {
+        0 => "Todo el inventario está sobre el mínimo.",
+        1 => "Hay 1 producto que necesita tu atención.",
+        _ => $"Hay {Model.TotalAtencion} productos que necesitan tu atención."
+    };
 }
 
-<h1 class="h3 mb-3">Centro de control</h1>
+<link rel="stylesheet" href="~/css/panel.css" asp-append-version="true" />
 
-<div class="row g-3">
+@* Diseño: pantalla A04 "Centro de control" del Figma. *@
+<div class="panel">
+    <header class="panel__encabezado">
+        <div class="panel__fecha">@fecha</div>
+        <h1 class="panel__saludo">@Model.Saludo, @primerNombre</h1>
+        <p class="panel__resumen">
+            Hoy llevamos <strong>@Colones(Model.VentasHoy)</strong> en ventas y
+            <strong>@Model.PedidosHoy @(Model.PedidosHoy == 1 ? "pedido" : "pedidos")</strong>.
+            @resumenAtencion
+        </p>
+        <p class="panel__totales">
+            En el sistema hay
+            <a asp-controller="Productos" asp-action="Index">@Model.ProductosActivos productos</a>,
+            <a asp-controller="Clientes" asp-action="Index">@Model.ClientesActivos clientes</a> y
+            <a asp-controller="Pedidos" asp-action="Index">@Model.PedidosRegistrados pedidos</a> registrados.
+        </p>
+    </header>
 
-    <div class="col-md-3">
-        <div class="stat-card">
-            <div class="stat-label">Productos activos</div>
-            <div class="stat-value">@Model.ProductosActivos</div>
+    <div class="panel__grilla">
+        <div class="panel__columna">
+            <section class="tarjeta-panel">
+                <h2 class="tarjeta-panel__titulo">Necesita tu atención</h2>
 
-            <a class="btn btn-sm btn-outline-primary mt-2"
-               asp-controller="Productos"
-               asp-action="Index">
-                Ver productos
-            </a>
+                @if (!Model.Atencion.Any())
+                {
+                    <p class="tarjeta-panel__vacio">
+                        Ningún producto está agotado ni por debajo del mínimo. ¡Buen trabajo!
+                    </p>
+                }
+
+                @foreach (var item in Model.Atencion)
+                {
+                    <div class="atencion">
+                        <span class="atencion__icono @(item.Agotado ? "atencion__icono--agotado" : "")" aria-hidden="true">
+                            @(item.Agotado ? "!" : "↓")
+                        </span>
+                        <div class="atencion__datos">
+                            <div class="atencion__titulo">
+                                @if (item.Agotado)
+                                {
+                                    <span>Se agotó @item.Nombre</span>
+                                }
+                                else
+                                {
+                                    <span>Quedan @item.Stock de @item.Nombre</span>
+                                }
+                            </div>
+                            <div class="atencion__detalle">
+                                @(string.IsNullOrWhiteSpace(item.Ubicacion) ? "" : $"Estante {item.Ubicacion}, ")mínimo @item.Stock_Minimo
+                            </div>
+                        </div>
+                        @if (Model.PuedeGestionarInventario)
+                        {
+                            <a class="btn btn-sm btn-outline-secondary"
+                               asp-controller="Inventario" asp-action="Index" asp-route-productoId="@item.Producto_Id">Ajustar stock</a>
+                        }
+                        else
+                        {
+                            <a class="btn btn-sm btn-outline-secondary"
+                               asp-controller="Productos" asp-action="Details" asp-route-id="@item.Producto_Id">Ver producto</a>
+                        }
+                    </div>
+                }
+
+                @if (Model.TotalAtencion > Model.Atencion.Count && Model.PuedeGestionarInventario)
+                {
+                    <a class="tarjeta-panel__mas" asp-controller="Inventario" asp-action="Index" asp-route-filtro="bajo">
+                        Ver los @Model.TotalAtencion en Inventario
+                    </a>
+                }
+            </section>
+
+            <section class="tarjeta-panel">
+                <h2 class="tarjeta-panel__titulo">Actividad reciente</h2>
+
+                @if (!Model.Actividad.Any())
+                {
+                    <p class="tarjeta-panel__vacio">
+                        Todavía no hay movimientos. Cuando se registre un pedido o una entrada de mercadería, aparece acá.
+                    </p>
+                }
+                else
+                {
+                    <ul class="actividad">
+                        @foreach (var a in Model.Actividad)
+                        {
+                            <li class="actividad__item">
+                                <span class="actividad__hora">
+                                    @(a.Fecha.Date == DateTime.Today ? a.Fecha.ToString("HH:mm") : a.Fecha.ToString("dd/MM"))
+                                </span>
+                                <span class="actividad__punto actividad__punto--@a.Tipo" aria-hidden="true"></span>
+                                @if (a.Pedido_Id.HasValue)
+                                {
+                                    <a asp-controller="Pedidos" asp-action="Details" asp-route-id="@a.Pedido_Id">@a.Texto</a>
+                                }
+                                else
+                                {
+                                    <span>@a.Texto</span>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+        </div>
+
+        <div class="panel__columna">
+            <section class="tarjeta-panel">
+                <h2 class="tarjeta-panel__titulo">Accesos rápidos</h2>
+                <div class="accesos">
+                    @if (Model.PuedeVender)
+                    {
+                        <a class="btn btn-outline-secondary" asp-controller="Pedidos" asp-action="Create">Nuevo pedido</a>
+                        <a class="btn btn-outline-secondary" asp-controller="Clientes" asp-action="Create">Nuevo cliente</a>
+                    }
+                    @if (Model.PuedeGestionarInventario)
+                    {
+                        <a class="btn btn-outline-secondary" asp-controller="Inventario" asp-action="Index">Registrar entrada</a>
+                    }
+                    @if (Model.EsAdministrador)
+                    {
+                        <a class="btn btn-outline-secondary" asp-controller="Productos" asp-action="Create">Nuevo producto</a>
+                    }
+                    <a class="btn btn-outline-secondary" asp-controller="Pedidos" asp-action="Index">Ver pedidos</a>
+                </div>
+            </section>
+
+            <section class="tarjeta-panel">
+                <div class="d-flex justify-content-between align-items-baseline">
+                    <h2 class="tarjeta-panel__titulo">Pedidos por zona</h2>
+                    <span class="tarjeta-panel__nota">Últimos 30 días</span>
+                </div>
+
+                @if (!Model.PedidosPorZona.Any())
+                {
+                    <p class="tarjeta-panel__vacio">Todavía no hay pedidos en los últimos 30 días.</p>
+                }
+                else
+                {
+                    var maximo = Model.PedidosPorZona.Max(z => z.Pedidos);
+                    <ul class="zonas">
+                        @foreach (var z in Model.PedidosPorZona)
+                        {
+                            <li class="zonas__item">
+                                <span class="zonas__nombre">@z.Zona</span>
+                                <span class="zonas__barra" aria-hidden="true">
+                                    <span style="width:@(Math.Max(8, z.Pedidos * 100 / maximo))%"></span>
+                                </span>
+                                <span class="zonas__cantidad">@z.Pedidos</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+
+            <section class="tarjeta-panel panel__cifras">
+                <div>
+                    <div class="panel__cifra-etiqueta">Bajo el mínimo</div>
+                    <div class="panel__cifra">@Model.BajoMinimo</div>
+                </div>
+                <div>
+                    <div class="panel__cifra-etiqueta">Agotados</div>
+                    <div class="panel__cifra @(Model.Agotados > 0 ? "panel__cifra--alerta" : "")">@Model.Agotados</div>
+                </div>
+                <div>
+                    <div class="panel__cifra-etiqueta">Productos activos</div>
+                    <div class="panel__cifra">@Model.ProductosActivos</div>
+                </div>
+                <div>
+                    <div class="panel__cifra-etiqueta">Clientes activos</div>
+                    <div class="panel__cifra">@Model.ClientesActivos</div>
+                </div>
+            </section>
+
+            <button type="button" class="btn btn-link panel__ver-guia" data-bs-toggle="modal" data-bs-target="#bienvenida">
+                Ver la guía de nuevo
+            </button>
         </div>
     </div>
-
-    <div class="col-md-3">
-        <div class="stat-card">
-            <div class="stat-label">Bajo el mínimo</div>
-            <div class="stat-value">@Model.BajoMinimo</div>
-        </div>
-    </div>
-
-    <div class="col-md-3">
-        <div class="stat-card">
-            <div class="stat-label">Agotados</div>
-            <div class="stat-value">@Model.Agotados</div>
-        </div>
-    </div>
-
-    <div class="col-md-3">
-        <div class="stat-card">
-            <div class="stat-label">Clientes activos</div>
-            <div class="stat-value">@Model.ClientesActivos</div>
-
-            <a class="btn btn-sm btn-outline-primary mt-2"
-               asp-controller="Clientes"
-               asp-action="Index">
-                Ver clientes
-            </a>
-        </div>
-    </div>
-
-    <div class="col-md-3">
-        <div class="stat-card">
-            <div class="stat-label">Pedidos</div>
-
-            <a class="btn btn-sm btn-outline-primary mt-2"
-               asp-controller="Pedidos"
-               asp-action="Index">
-                Ver pedidos
-            </a>
-        </div>
-    </div>
-
 </div>
+
+<partial name="_Bienvenida" model="Model" />
+
+@section Scripts {
+    <script>
+        // La bienvenida se muestra una sola vez por usuario en este navegador.
+        (function () {
+            var clave = 'agrosantos.bienvenida.@(User.Identity?.Name)';
+            var vista = false;
+
+            try { vista = localStorage.getItem(clave) === 'vista'; } catch (e) { vista = true; }
+
+            var elemento = document.getElementById('bienvenida');
+            var modal = bootstrap.Modal.getOrCreateInstance(elemento);
+
+            elemento.addEventListener('hidden.bs.modal', function () {
+                try { localStorage.setItem(clave, 'vista'); } catch (e) { }
+            });
+
+            if (!vista) {
+                modal.show();
+            }
+        })();
+    </script>
+}

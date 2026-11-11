@@ -2,85 +2,97 @@
 
 @{
     ViewData["Title"] = "Iniciar sesión";
-    Layout = "_Layout";
+    Layout = "_LayoutAcceso";
 }
 
-<div class="container mt-5">
-    <div class="row justify-content-center">
-        <div class="col-md-5">
-            <div class="card shadow">
-                <div class="card-body p-4">
+@* Diseño: pantallas A01 (inicio de sesión) y A02 (datos incompletos) del Figma. *@
+<div class="acceso__pantalla">
+    <section class="acceso__formulario">
+        <div class="acceso__logo">
+            <img src="~/img/isotipo-oscuro.svg" alt="" width="41" height="38" />
+            <span>Agro<span>Santos</span></span>
+        </div>
 
-                    <h2 class="text-center mb-4">
-                        AgroSantos
-                    </h2>
+        <div class="acceso__contenido">
+            <h1 class="acceso__titulo">Bienvenido</h1>
+            <p class="acceso__texto">
+                Ingresá con tu correo de AgroSantos. El sistema te lleva directo a tu área de trabajo.
+            </p>
 
-                    <h5 class="text-center mb-4">
-                        Iniciar sesión
-                    </h5>
+            <form asp-controller="Account"
+                  asp-action="Login"
+                  asp-route-returnUrl="@ViewData["ReturnUrl"]"
+                  method="post"
+                  class="acceso__form"
+                  novalidate>
 
-                    <form asp-controller="Account"
-                          asp-action="Login"
-                          asp-route-returnUrl="@ViewData["ReturnUrl"]"
-                          method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger aviso mb-0" role="alert"></div>
 
-                        <div asp-validation-summary="ModelOnly"
-                             class="text-danger mb-3">
-                        </div>
-
-                        <div class="mb-3">
-                            <label asp-for="Email"
-                                   class="form-label">
-                                Correo electrónico
-                            </label>
-
-                            <input asp-for="Email"
-                                   class="form-control"
-                                   placeholder="correo@ejemplo.com" />
-
-                            <span asp-validation-for="Email"
-                                  class="text-danger">
-                            </span>
-                        </div>
-
-                        <div class="mb-3">
-                            <label asp-for="Password"
-                                   class="form-label">
-                                Contraseña
-                            </label>
-
-                            <input asp-for="Password"
-                                   class="form-control"
-                                   placeholder="Contraseña" />
-
-                            <span asp-validation-for="Password"
-                                  class="text-danger">
-                            </span>
-                        </div>
-
-                        <div class="form-check mb-3">
-                            <input asp-for="RememberMe"
-                                   class="form-check-input" />
-
-                            <label asp-for="RememberMe"
-                                   class="form-check-label">
-                                Recordarme
-                            </label>
-                        </div>
-
-                        <button type="submit"
-                                class="btn btn-primary w-100">
-                            Iniciar sesión
-                        </button>
-
-                    </form>
-
+                <div>
+                    <label asp-for="Email" class="form-label">Correo</label>
+                    <input asp-for="Email"
+                           class="form-control acceso__campo"
+                           placeholder="nombre@agrosantos.cr"
+                           autocomplete="username"
+                           autofocus />
+                    <span asp-validation-for="Email" class="acceso__error"></span>
                 </div>
+
+                <div>
+                    <label asp-for="Password" class="form-label">Contraseña</label>
+                    <div class="acceso__clave">
+                        <input asp-for="Password"
+                               class="form-control acceso__campo"
+                               placeholder="Escribí tu contraseña"
+                               autocomplete="current-password" />
+                        <button type="button"
+                                class="acceso__ojo"
+                                id="mostrarClave"
+                                aria-label="Mostrar contraseña"
+                                aria-pressed="false">
+                            <img src="~/img/icono-ojo.svg" alt="" width="18" height="18" id="iconoOjo" />
+                        </button>
+                    </div>
+                    <span asp-validation-for="Password" class="acceso__error"></span>
+                </div>
+
+                <div class="form-check">
+                    <input asp-for="RememberMe" class="form-check-input" />
+                    <label asp-for="RememberMe" class="form-check-label">Recordarme en esta computadora</label>
+                </div>
+
+                <button type="submit" class="btn btn-primary acceso__boton">Iniciar sesión</button>
+            </form>
+
+        </div>
+
+        <p class="acceso__pie">¿No podés entrar? Pedile ayuda a la administración de AgroSantos.</p>
+    </section>
+
+    <section class="acceso__foto" aria-hidden="true">
+        <div class="acceso__foto-marco">
+            <img src="~/img/foto-cafetal.jpg" alt="" class="acceso__foto-imagen" />
+            <div class="acceso__foto-etiqueta">
+                <div class="acceso__foto-titulo">Café de altura, Zona de Los Santos</div>
+                <div class="acceso__foto-texto">Insumos para las fincas de Tarrazú, Dota y León Cortés.</div>
             </div>
         </div>
-    </div>
+    </section>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Mostrar u ocultar la contraseña.
+        $('#mostrarClave').on('click', function () {
+            var $clave = $('#Password');
+            var visible = $clave.attr('type') === 'text';
+
+            $clave.attr('type', visible ? 'password' : 'text');
+            $(this)
+                .attr('aria-pressed', String(!visible))
+                .attr('aria-label', visible ? 'Mostrar contraseña' : 'Ocultar contraseña');
+            $('#iconoOjo').attr('src', visible ? '@Url.Content("~/img/icono-ojo.svg")' : '@Url.Content("~/img/icono-ojo-cerrado.svg")');
+        });
+    </script>
 }

@@ -48,7 +48,7 @@ public class AccountController : Controller
 
             ModelState.AddModelError(
                 string.Empty,
-                "Este usuario está desactivado. Consulte con el administrador.");
+                "Este usuario está desactivado. Pedile ayuda a la administración.");
 
             return View(model);
         }
@@ -77,7 +77,7 @@ public class AccountController : Controller
 
         ModelState.AddModelError(
             string.Empty,
-            "Correo o contraseña incorrectos.");
+            "El correo o la contraseña no coinciden. Revisalos e intentá de nuevo.");
 
         return View(model);
     }

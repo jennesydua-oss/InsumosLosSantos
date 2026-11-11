@@ -3,22 +3,32 @@
     ViewData["Title"] = "Archivar producto";
 }
 
-<div class="form-card p-4">
-    <h1 class="h3">Archivar producto</h1>
-    <p>El producto sale del catálogo, pero se conserva en los pedidos anteriores.</p>
-    <dl class="row">
-        <dt class="col-sm-3">Código</dt>
-        <dd class="col-sm-9">@Model.Codigo</dd>
-        <dt class="col-sm-3">Nombre</dt>
-        <dd class="col-sm-9">@Model.Nombre</dd>
-        <dt class="col-sm-3">Categoría</dt>
-        <dd class="col-sm-9">@Model.Categoria?.Nombre</dd>
-    </dl>
+<link rel="stylesheet" href="~/css/catalogo.css" asp-append-version="true" />
+
+@* Diseño: pantalla A09 "Productos, archivado" del Figma. *@
+<div class="panel-form">
+    <div class="panel-form__encabezado">
+        <div>
+            <h1 class="panel-form__titulo">¿Archivar @Model.Nombre?</h1>
+            <p class="panel-form__sub">@Model.Codigo, @Model.Unidad.ToLower(), @Model.Categoria?.Nombre</p>
+        </div>
+        <a class="panel-form__cerrar" asp-action="Index" asp-route-seleccionado="@Model.Producto_Id"
+           aria-label="Cerrar y volver a productos">×</a>
+    </div>
+
+    <div class="alert alert-warning aviso">
+        <span class="aviso__icono" aria-hidden="true">!</span>
+        <span>
+            Sale del catálogo y ya no se puede vender, pero se conserva en los pedidos anteriores.
+            Lo podés restaurar cuando quieras.
+        </span>
+    </div>
+
     <form asp-action="Archivar" method="post">
         <input type="hidden" asp-for="Producto_Id" />
-        <div class="d-flex gap-2">
-            <button type="submit" class="btn btn-danger">Archivar</button>
-            <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+        <div class="panel-form__acciones">
+            <button type="submit" class="btn btn-danger">Archivar producto</button>
+            <a class="btn btn-link" asp-action="Index" asp-route-seleccionado="@Model.Producto_Id">Cancelar</a>
         </div>
     </form>
 </div>

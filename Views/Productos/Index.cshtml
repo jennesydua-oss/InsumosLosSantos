@@ -1,40 +1,77 @@
 @model ProductoIndexViewModel
 @{
     ViewData["Title"] = "Productos";
+
+    var hayFiltros = !string.IsNullOrWhiteSpace(Model.Buscar) || Model.CategoriaId.HasValue || Model.EstadoId != 1;
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">Productos</h1>
-    @* Solo el Administrador crea productos (igual que en ProductosController). *@
-    @if (User.IsInRole("Administrador"))
-    {
-        <a class="btn btn-primary" asp-action="Create">Nuevo producto</a>
-    }
-</div>
+<link rel="stylesheet" href="~/css/catalogo.css" asp-append-version="true" />
 
-<div class="table-card p-3 mb-3">
-    <form id="filtros" asp-action="Index" method="get" class="row g-2 align-items-end">
-        <div class="col-md-4">
-            <label class="form-label" for="buscar">Buscar</label>
-            <input id="buscar" name="buscar" value="@Model.Buscar" class="form-control" placeholder="Nombre, código o categoría" autocomplete="off" />
+@* Diseño: pantalla A06 "Productos" del Figma (lista a la izquierda, ficha a la derecha). *@
+<div class="catalogo">
+    <section class="catalogo__lista">
+        <div class="catalogo__encabezado">
+            <div>
+                <h1 class="catalogo__titulo">Productos</h1>
+                <p class="catalogo__sub">
+                    @Model.Paginacion.TotalRegistros @(Model.Paginacion.TotalRegistros == 1 ? "producto" : "productos")
+                    en @Model.TotalCategorias categorías
+                </p>
+            </div>
+            @* Solo el Administrador crea productos (igual que en ProductosController). *@
+            @if (User.IsInRole("Administrador"))
+            {
+                <a class="btn btn-primary" asp-action="Create">Nuevo producto</a>
+            }
         </div>
-        <div class="col-md-3">
-            <label class="form-label" for="categoriaId">Categoría</label>
-            <select id="categoriaId" name="categoriaId" asp-items="Model.Categorias" class="form-select">
-                <option value="">Todas</option>
-            </select>
-        </div>
-        <div class="col-md-3">
-            <label class="form-label" for="estadoId">Estado</label>
-            <select id="estadoId" name="estadoId" asp-items="Model.Estados" class="form-select"></select>
-        </div>
-        <div class="col-md-2 d-flex gap-2">
-            <button type="submit" class="btn btn-primary">Filtrar</button>
-            <a class="btn btn-outline-secondary" asp-action="Index">Limpiar</a>
-        </div>
-    </form>
-</div>
 
-<div id="lista">
-    <partial name="_Lista" model="Model" />
+        <form id="filtros" asp-action="Index" method="get" class="catalogo__filtros" role="search">
+            <input type="hidden" id="categoriaId" name="categoriaId" value="@Model.CategoriaId" />
+
+            <div class="buscador">
+                <svg class="buscador__icono" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" stroke="#5E6B60" stroke-width="2" />
+                    <path d="M20 20L16.5 16.5" stroke="#5E6B60" stroke-width="2" stroke-linecap="round" />
+                </svg>
+                <input id="buscar" name="buscar" value="@Model.Buscar" class="form-control buscador__campo"
+                       placeholder="Buscá por nombre, código o categoría" autocomplete="off"
+                       aria-label="Buscar productos" />
+            </div>
+
+            <select id="estadoId" name="estadoId" asp-items="Model.Estados" class="form-select catalogo__estado"
+                    aria-label="Estado"></select>
+
+            <a class="btn btn-link catalogo__limpiar" asp-action="Index" style="@(hayFiltros ? "" : "visibility:hidden")">Limpiar filtros</a>
+
+            <noscript><button type="submit" class="btn btn-primary">Buscar</button></noscript>
+        </form>
+
+        <nav class="pestanas" aria-label="Categorías">
+            <a class="pestanas__item @(Model.CategoriaId == null ? "pestanas__item--activa" : "")"
+               asp-action="Index" asp-route-buscar="@Model.Buscar" asp-route-estadoId="@Model.EstadoId"
+               data-categoria="">Todas</a>
+            @foreach (var c in Model.Categorias)
+            {
+                <a class="pestanas__item @(c.Value == Model.CategoriaId?.ToString() ? "pestanas__item--activa" : "")"
+                   asp-action="Index" asp-route-buscar="@Model.Buscar" asp-route-estadoId="@Model.EstadoId"
+                   asp-route-categoriaId="@c.Value"
+                   data-categoria="@c.Value">@c.Text</a>
+            }
+        </nav>
+
+        <div id="lista">
+            <partial name="_Lista" model="Model" />
+        </div>
+    </section>
+
+    <aside class="catalogo__ficha" aria-label="Ficha del producto">
+        @if (Model.Seleccionado != null)
+        {
+            <partial name="_Ficha" model="Model.Seleccionado" />
+        }
+        else
+        {
+            <p class="text-muted mb-0">Elegí un producto de la lista para ver su ficha.</p>
+        }
+    </aside>
 </div>

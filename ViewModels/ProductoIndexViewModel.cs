@@ -19,4 +19,9 @@ public class ProductoIndexViewModel
     public List<SelectListItem> Estados { get; set; } = [];
 
     public PaginacionViewModel Paginacion { get; set; } = new();
+
+    // Producto que se muestra en la ficha de la derecha (pantalla A06 del Figma).
+    public Producto? Seleccionado { get; set; }
+
+    public int TotalCategorias { get; set; }
 }

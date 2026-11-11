@@ -1,0 +1,81 @@
+@model Producto
+@{
+    var esAdmin = User.IsInRole("Administrador");
+    var puedeAjustar = esAdmin || User.IsInRole("Operaciones");
+    var archivado = Model.Estado_Id != 1;
+}
+
+@* Ficha del producto (panel derecho de la pantalla A06 del Figma).
+   Se usa en la lista de Productos y en Productos/Details. *@
+<div class="ficha">
+    @* La foto solo se muestra si el producto tiene una; si no, la ficha empieza por el nombre. *@
+    @if (!string.IsNullOrWhiteSpace(Model.Imagen))
+    {
+        <div class="ficha__foto">
+            <img src="@Model.Imagen" alt="@Model.Nombre" />
+        </div>
+    }
+
+    <h2 class="ficha__nombre">@Model.Nombre</h2>
+    <p class="ficha__sub">
+        @Model.Codigo, @Model.Unidad.ToLower(), @Model.Categoria?.Nombre
+        @if (archivado)
+        {
+            <span class="badge text-bg-secondary ms-1">Archivado</span>
+        }
+    </p>
+
+    <dl class="ficha__datos">
+        <div class="ficha__fila">
+            <dt>Precio</dt>
+            <dd>@Formato.Colones(Model.Precio) por unidad</dd>
+            @if (esAdmin)
+            {
+                <a class="ficha__accion" asp-controller="Productos" asp-action="CambiarPrecio" asp-route-id="@Model.Producto_Id">Cambiar</a>
+            }
+        </div>
+        <div class="ficha__fila">
+            <dt>Impuesto</dt>
+            <dd>IVA @Model.Impuesto.ToString("0.##") %@(Model.Impuesto <= 1 ? ", insumo agropecuario" : "")</dd>
+        </div>
+        <div class="ficha__fila">
+            <dt>Existencias</dt>
+            <dd class="@(Model.Stock == 0 ? "ficha__alerta" : Model.Stock <= Model.Stock_Minimo ? "ficha__atencion" : "")">
+                @if (Model.Stock == 0)
+                {
+                    <span>Agotado@(string.IsNullOrWhiteSpace(Model.Ubicacion) ? "" : $" (estante {Model.Ubicacion})").</span>
+                }
+                else
+                {
+                    <span>@(Model.Stock <= Model.Stock_Minimo ? "Quedan" : "Hay") @Model.Stock en @(string.IsNullOrWhiteSpace(Model.Ubicacion) ? "bodega" : $"el estante {Model.Ubicacion}").</span>
+                }
+                El mínimo es @Model.Stock_Minimo.
+            </dd>
+            @if (puedeAjustar && !archivado)
+            {
+                <a class="ficha__accion" asp-controller="Inventario" asp-action="Index" asp-route-productoId="@Model.Producto_Id">Ajustar</a>
+            }
+        </div>
+        <div class="ficha__fila">
+            <dt>Estado</dt>
+            <dd>@Model.Estado?.Nombre</dd>
+        </div>
+    </dl>
+
+    @if (esAdmin)
+    {
+        <div class="ficha__botones">
+            <a class="btn btn-outline-secondary" asp-controller="Productos" asp-action="Edit" asp-route-id="@Model.Producto_Id">Editar ficha</a>
+            @if (!archivado)
+            {
+                <a class="btn btn-link ficha__archivar" asp-controller="Productos" asp-action="Archivar" asp-route-id="@Model.Producto_Id">Archivar</a>
+            }
+            else
+            {
+                <form asp-controller="Productos" asp-action="Restaurar" asp-route-id="@Model.Producto_Id" method="post" class="m-0">
+                    <button type="submit" class="btn btn-link">Restaurar</button>
+                </form>
+            }
+        </div>
+    }
+</div>

@@ -34,11 +34,13 @@ public class ProductosController : Controller
 
     // ADMIN, VENTAS Y OPERACIONES.
     // Listado con filtros y paginación.
+    // seleccionado: producto que se muestra en la ficha de la derecha.
     public async Task<IActionResult> Index(
         string? buscar,
         int? categoriaId,
         int estadoId = 1,
-        int pagina = 1)
+        int pagina = 1,
+        int? seleccionado = null)
     {
         var query = _context.Productos
             .Include(p => p.Categoria)
@@ -107,6 +109,16 @@ public class ProductosController : Controller
                 Filtros = filtros
             }
         };
+
+        // Ficha de la derecha: el producto elegido o, si no hay, el primero de la página.
+        viewModel.Seleccionado = seleccionado.HasValue
+            ? await _context.Productos
+                .Include(p => p.Categoria)
+                .Include(p => p.Estado)
+                .FirstOrDefaultAsync(p => p.Producto_Id == seleccionado.Value)
+            : productos.FirstOrDefault();
+
+        viewModel.TotalCategorias = await _context.Categorias.CountAsync(c => c.Estado_Id == 1);
 
         // Búsqueda AJAX.
         if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")

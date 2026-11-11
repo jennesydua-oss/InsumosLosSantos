@@ -3,14 +3,25 @@
     ViewData["Title"] = "Editar producto";
 }
 
-<div class="form-card p-4">
-    <h1 class="h3">Editar producto</h1>
+<link rel="stylesheet" href="~/css/catalogo.css" asp-append-version="true" />
+
+<div class="panel-form">
+    <div class="panel-form__encabezado">
+        <div>
+            <h1 class="panel-form__titulo">Editar ficha</h1>
+            <p class="panel-form__sub">@Model.Producto.Nombre</p>
+        </div>
+        <a class="panel-form__cerrar" asp-action="Index" asp-route-seleccionado="@Model.Producto.Producto_Id"
+           aria-label="Cerrar y volver a productos">×</a>
+    </div>
+
     <form asp-action="Edit" method="post" enctype="multipart/form-data">
         <input asp-for="Producto.Producto_Id" type="hidden" />
         <partial name="_Form" model="Model" />
-        <div class="d-flex gap-2 mt-4">
-            <button type="submit" class="btn btn-primary">Actualizar</button>
-            <a class="btn btn-outline-secondary" asp-action="Index">Volver</a>
+
+        <div class="panel-form__acciones">
+            <button type="submit" class="btn btn-primary flex-grow-1">Guardar cambios</button>
+            <a class="btn btn-link" asp-action="Index" asp-route-seleccionado="@Model.Producto.Producto_Id">Cancelar</a>
         </div>
     </form>
 </div>
