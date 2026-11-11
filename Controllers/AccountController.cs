@@ -35,6 +35,18 @@ public class AccountController : Controller
         if (!ModelState.IsValid)
             return View(model);
 
+        // Un usuario archivado (Estado_Id distinto de 1) no puede iniciar sesión.
+        var usuario = await _signInManager.UserManager.FindByEmailAsync(model.Email);
+
+        if (usuario != null && usuario.Estado_Id != 1)
+        {
+            ModelState.AddModelError(
+                string.Empty,
+                "Este usuario está desactivado. Consulte con el administrador.");
+
+            return View(model);
+        }
+
         var resultado = await _signInManager.PasswordSignInAsync(
             model.Email,
             model.Password,

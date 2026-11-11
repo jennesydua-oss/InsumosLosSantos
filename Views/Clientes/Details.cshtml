@@ -24,16 +24,22 @@
         <dd class="col-sm-9">@Model.Estado?.Nombre</dd>
     </dl>
     <div class="mt-3 d-flex gap-2">
-        <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.Cliente_Id">Editar</a>
-        @if (Model.Estado_Id == 1)
+        @if (User.IsInRole("Administrador") || User.IsInRole("Ventas"))
         {
-            <a class="btn btn-outline-danger" asp-action="Archivar" asp-route-id="@Model.Cliente_Id">Archivar</a>
+            <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.Cliente_Id">Editar</a>
         }
-        else
+        @if (User.IsInRole("Administrador"))
         {
-            <form asp-action="Restaurar" asp-route-id="@Model.Cliente_Id" method="post">
-                <button type="submit" class="btn btn-outline-success">Restaurar</button>
-            </form>
+            @if (Model.Estado_Id == 1)
+            {
+                <a class="btn btn-outline-danger" asp-action="Archivar" asp-route-id="@Model.Cliente_Id">Archivar</a>
+            }
+            else
+            {
+                <form asp-action="Restaurar" asp-route-id="@Model.Cliente_Id" method="post">
+                    <button type="submit" class="btn btn-outline-success">Restaurar</button>
+                </form>
+            }
         }
         <a class="btn btn-outline-secondary" asp-action="Index">Volver</a>
     </div>

@@ -42,17 +42,24 @@
         </dd>
     </dl>
     <div class="mt-3 d-flex gap-2">
-        <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.Producto_Id">Editar</a>
-        <a class="btn btn-outline-primary" asp-action="CambiarPrecio" asp-route-id="@Model.Producto_Id">Cambiar precio</a>
-        @if (Model.Estado_Id == 1)
+        @if (User.IsInRole("Administrador"))
         {
-            <a class="btn btn-outline-danger" asp-action="Archivar" asp-route-id="@Model.Producto_Id">Archivar</a>
+            <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.Producto_Id">Editar</a>
+            <a class="btn btn-outline-primary" asp-action="CambiarPrecio" asp-route-id="@Model.Producto_Id">Cambiar precio</a>
+            @if (Model.Estado_Id == 1)
+            {
+                <a class="btn btn-outline-danger" asp-action="Archivar" asp-route-id="@Model.Producto_Id">Archivar</a>
+            }
+            else
+            {
+                <form asp-action="Restaurar" asp-route-id="@Model.Producto_Id" method="post">
+                    <button type="submit" class="btn btn-outline-success">Restaurar</button>
+                </form>
+            }
         }
-        else
+        @if (User.IsInRole("Administrador") || User.IsInRole("Operaciones"))
         {
-            <form asp-action="Restaurar" asp-route-id="@Model.Producto_Id" method="post">
-                <button type="submit" class="btn btn-outline-success">Restaurar</button>
-            </form>
+            <a class="btn btn-outline-primary" asp-controller="Inventario" asp-action="Index" asp-route-productoId="@Model.Producto_Id">Ajustar stock</a>
         }
         <a class="btn btn-outline-secondary" asp-action="Index">Volver</a>
     </div>

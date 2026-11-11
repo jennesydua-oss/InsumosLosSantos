@@ -1,5 +1,6 @@
 
 using System.Diagnostics;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TiendaMVC.Data;
@@ -8,6 +9,9 @@ using TiendaMVC.ViewModels;
 
 namespace TiendaMVC.Controllers;
 
+// El Centro de control solo lo ven usuarios con sesión iniciada.
+// Las páginas de error (404 y 500) quedan públicas con [AllowAnonymous].
+[Authorize(Roles = "Administrador,Ventas,Operaciones")]
 public class HomeController : Controller
 {
     private readonly TiendaContext _context;
@@ -41,11 +45,13 @@ public class HomeController : Controller
         return View(model);
     }
 
+    [AllowAnonymous]
     public IActionResult NoEncontrado()
     {
         return View();
     }
 
+    [AllowAnonymous]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {

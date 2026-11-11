@@ -40,10 +40,13 @@
                 </td>
                 <td class="text-end">
                     <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@item.Producto_Id">Ver</a>
-                    <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@item.Producto_Id">Editar</a>
-                    @if (item.Estado_Id == 1)
+                    @if (User.IsInRole("Administrador"))
                     {
-                        <a class="btn btn-sm btn-outline-danger" asp-action="Archivar" asp-route-id="@item.Producto_Id">Archivar</a>
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@item.Producto_Id">Editar</a>
+                        @if (item.Estado_Id == 1)
+                        {
+                            <a class="btn btn-sm btn-outline-danger" asp-action="Archivar" asp-route-id="@item.Producto_Id">Archivar</a>
+                        }
                     }
                 </td>
             </tr>

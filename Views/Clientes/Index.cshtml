@@ -5,7 +5,11 @@
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="h3 mb-0">Clientes</h1>
-    <a class="btn btn-primary" asp-action="Create">Nuevo cliente</a>
+    @* Admin y Ventas crean clientes (igual que en ClientesController). *@
+    @if (User.IsInRole("Administrador") || User.IsInRole("Ventas"))
+    {
+        <a class="btn btn-primary" asp-action="Create">Nuevo cliente</a>
+    }
 </div>
 
 <div class="table-card p-3 mb-3">
