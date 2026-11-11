@@ -1,0 +1,146 @@
+
+@model TiendaMVC.Models.PedidoCreateViewModel
+
+@{
+    ViewData["Title"] = "Nuevo pedido";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Nuevo pedido</h2>
+
+        <a asp-action="Index" class="btn btn-secondary">
+            Volver
+        </a>
+    </div>
+
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+    <form asp-action="Create" method="post" id="formPedido">
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header">
+                Cliente
+            </div>
+
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <label asp-for="Cliente_Id" class="form-label">Cliente</label>
+                        <select asp-for="Cliente_Id" class="form-select" asp-items="ViewBag.Clientes">
+                            <option value="">-- Seleccione un cliente --</option>
+                        </select>
+                        <span asp-validation-for="Cliente_Id" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header">
+                Agregar producto
+            </div>
+
+            <div class="card-body">
+                <div class="row g-2">
+                    <div class="col-md-6 position-relative">
+                        <input type="text"
+                               id="buscarProducto"
+                               class="form-control"
+                               placeholder="Buscar por nombre o código..."
+                               autocomplete="off" />
+
+                        <div id="resultadosBusqueda"
+                             class="list-group position-absolute w-100 shadow-sm"
+                             style="z-index:1000; display:none;">
+                        </div>
+                    </div>
+                </div>
+
+                <small class="text-muted">
+                    Escriba al menos 2 caracteres para buscar. Haga clic en un
+                    resultado para agregarlo al pedido.
+                </small>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header">
+                Productos del pedido
+            </div>
+
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Producto</th>
+                                <th>Precio unitario</th>
+                                <th style="width:100px;">Cantidad</th>
+                                <th style="width:200px;">Descuento</th>
+                                <th>Impuesto</th>
+                                <th>Total línea</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="cuerpoLineas">
+                        </tbody>
+                    </table>
+                </div>
+
+                <p id="mensajeSinProductos" class="text-muted text-center mb-0">
+                    Todavía no agregó productos a este pedido.
+                </p>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <div class="row justify-content-end">
+                    <div class="col-md-4">
+                        <div class="d-flex justify-content-between mb-2">
+                            <strong>Subtotal:</strong>
+                            <span id="totalSubtotal">0.00</span>
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-2">
+                            <strong>Impuestos:</strong>
+                            <span id="totalImpuestos">0.00</span>
+                        </div>
+
+                        <hr />
+
+                        <div class="d-flex justify-content-between fs-5">
+                            <strong>Total:</strong>
+                            <strong id="totalGeneral">0.00</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+            <button type="submit" class="btn btn-primary" id="btnGuardar">
+                Registrar pedido
+            </button>
+        </div>
+    </form>
+
+    <!-- Plantilla oculta con las opciones de descuento ya armadas desde el
+         servidor. El JavaScript la copia dentro del <select> de cada línea
+         nueva, así no hay que mandar los descuentos por AJAX aparte. -->
+    <select id="plantillaDescuentos" style="display:none;">
+        <option value="">Sin descuento</option>
+        @foreach (var descuento in (List<TiendaMVC.Models.Descuento>)ViewBag.Descuentos)
+        {
+            <option value="@descuento.Descuento_Id" data-porcentaje="@descuento.Porcentaje">@descuento.Nombre (@descuento.Porcentaje.ToString("N2")%)</option>
+        }
+    </select>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/pedidos-create.js" asp-append-version="true"></script>
+}

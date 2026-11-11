@@ -1,0 +1,551 @@
+
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+using TiendaMVC.Data;
+using TiendaMVC.Models;
+using TiendaMVC.ViewModels;
+
+namespace TiendaMVC.Controllers;
+
+// Solamente los usuarios autenticados con alguno de estos roles
+// pueden acceder al controlador.
+[Authorize(Roles = "Administrador,Ventas,Operaciones")]
+
+public class ProductosController : Controller
+{
+    // Cantidad de productos por página en el listado.
+    private const int TamanoPagina = 5;
+
+    private readonly TiendaContext _context;
+    private readonly IWebHostEnvironment _env;
+
+    public ProductosController(TiendaContext context, IWebHostEnvironment env)
+    {
+        _context = context;
+        _env = env;
+    }
+
+    // ADMIN, VENTAS Y OPERACIONES.
+    // Listado con filtros y paginación.
+    public async Task<IActionResult> Index(
+        string? buscar,
+        int? categoriaId,
+        int estadoId = 1,
+        int pagina = 1)
+    {
+        var query = _context.Productos
+            .Include(p => p.Categoria)
+            .Include(p => p.Estado)
+            .AsQueryable();
+
+        var filtros = new Dictionary<string, string>();
+
+        if (!string.IsNullOrWhiteSpace(buscar))
+        {
+            var termino = buscar.Trim();
+
+            query = query.Where(p =>
+                p.Nombre.Contains(termino) ||
+                p.Codigo.Contains(termino) ||
+                p.Categoria!.Nombre.Contains(termino));
+
+            filtros["buscar"] = termino;
+        }
+
+        if (categoriaId.HasValue)
+        {
+            query = query.Where(p => p.Categoria_Id == categoriaId.Value);
+            filtros["categoriaId"] = categoriaId.Value.ToString();
+        }
+
+        if (estadoId != 0)
+        {
+            query = query.Where(p => p.Estado_Id == estadoId);
+        }
+
+        filtros["estadoId"] = estadoId.ToString();
+
+        var total = await query.CountAsync();
+        var totalPaginas = (int)Math.Ceiling(total / (double)TamanoPagina);
+
+        if (pagina > totalPaginas)
+        {
+            pagina = totalPaginas;
+        }
+
+        if (pagina < 1)
+        {
+            pagina = 1;
+        }
+
+        var productos = await query
+            .OrderBy(p => p.Nombre)
+            .Skip((pagina - 1) * TamanoPagina)
+            .Take(TamanoPagina)
+            .ToListAsync();
+
+        var viewModel = new ProductoIndexViewModel
+        {
+            Productos = productos,
+            Buscar = buscar,
+            CategoriaId = categoriaId,
+            EstadoId = estadoId,
+            Categorias = await ObtenerCategoriasAsync(categoriaId),
+            Estados = ObtenerFiltroEstados(estadoId),
+            Paginacion = new PaginacionViewModel
+            {
+                PaginaActual = pagina,
+                TamanoPagina = TamanoPagina,
+                TotalRegistros = total,
+                Filtros = filtros
+            }
+        };
+
+        // Búsqueda AJAX.
+        if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+        {
+            return PartialView("_Lista", viewModel);
+        }
+
+        return View(viewModel);
+    }
+
+    // ADMIN, VENTAS Y OPERACIONES.
+    // API en JSON usada por Pedidos/Create para buscar productos en vivo
+    // (autocompletado) mientras se arma un pedido, vía AJAX.
+    [HttpGet]
+    public async Task<IActionResult> Buscar(string? termino)
+    {
+        var query = _context.Productos
+            .Where(p => p.Estado_Id == 1);
+
+        if (!string.IsNullOrWhiteSpace(termino))
+        {
+            var valor = termino.Trim();
+
+            query = query.Where(p =>
+                p.Nombre.Contains(valor) ||
+                p.Codigo.Contains(valor));
+        }
+
+        var productos = await query
+            .OrderBy(p => p.Nombre)
+            .Take(10)
+            .Select(p => new
+            {
+                id = p.Producto_Id,
+                codigo = p.Codigo,
+                nombre = p.Nombre,
+                unidad = p.Unidad,
+                precio = p.Precio,
+                impuesto = p.Impuesto,
+                stock = p.Stock
+            })
+            .ToListAsync();
+
+        return Json(productos);
+    }
+
+    // ADMIN, VENTAS Y OPERACIONES.
+    public async Task<IActionResult> Details(int? id)
+    {
+        if (id is null)
+        {
+            return NotFound();
+        }
+
+        var producto = await _context.Productos
+            .Include(p => p.Categoria)
+            .Include(p => p.Estado)
+            .FirstOrDefaultAsync(p => p.Producto_Id == id);
+
+        if (producto is null)
+        {
+            return NotFound();
+        }
+
+        return View(producto);
+    }
+
+    // SOLAMENTE ADMIN.
+    [Authorize(Roles = "Administrador")]
+    public async Task<IActionResult> Create()
+    {
+        return View(await BuildViewModelAsync(new Producto
+        {
+            Estado_Id = 1,
+            Impuesto = 1.00m
+        }));
+    }
+
+    // SOLAMENTE ADMIN.
+    [HttpPost]
+    [Authorize(Roles = "Administrador")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(ProductoFormViewModel viewModel)
+    {
+        if (await _context.Productos.AnyAsync(
+            p => p.Codigo == viewModel.Producto.Codigo))
+        {
+            ModelState.AddModelError(
+                "Producto.Codigo",
+                "Ya existe un producto con ese código.");
+        }
+
+        ValidarImagen(viewModel.ImagenArchivo);
+
+        if (!ModelState.IsValid)
+        {
+            return View(await BuildViewModelAsync(viewModel.Producto));
+        }
+
+        if (viewModel.ImagenArchivo is not null &&
+            viewModel.ImagenArchivo.Length > 0)
+        {
+            viewModel.Producto.Imagen =
+                await GuardarImagenAsync(viewModel.ImagenArchivo);
+        }
+
+        _context.Add(viewModel.Producto);
+        await _context.SaveChangesAsync();
+
+        TempData["SuccessMessage"] = "Producto creado correctamente.";
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    // SOLAMENTE ADMIN.
+    [Authorize(Roles = "Administrador")]
+    public async Task<IActionResult> Edit(int? id)
+    {
+        if (id is null)
+        {
+            return NotFound();
+        }
+
+        var producto = await _context.Productos.FindAsync(id);
+
+        if (producto is null)
+        {
+            return NotFound();
+        }
+
+        return View(await BuildViewModelAsync(producto));
+    }
+
+    // SOLAMENTE ADMIN.
+    [HttpPost]
+    [Authorize(Roles = "Administrador")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(
+        int id,
+        ProductoFormViewModel viewModel)
+    {
+        if (id != viewModel.Producto.Producto_Id)
+        {
+            return NotFound();
+        }
+
+        if (await _context.Productos.AnyAsync(
+            p => p.Codigo == viewModel.Producto.Codigo &&
+                 p.Producto_Id != id))
+        {
+            ModelState.AddModelError(
+                "Producto.Codigo",
+                "Ya existe otro producto con ese código.");
+        }
+
+        ValidarImagen(viewModel.ImagenArchivo);
+
+        if (!ModelState.IsValid)
+        {
+            return View(await BuildViewModelAsync(viewModel.Producto));
+        }
+
+        var productoDb = await _context.Productos.FindAsync(id);
+
+        if (productoDb is null)
+        {
+            return NotFound();
+        }
+
+        productoDb.Nombre = viewModel.Producto.Nombre;
+        productoDb.Codigo = viewModel.Producto.Codigo;
+        productoDb.Categoria_Id = viewModel.Producto.Categoria_Id;
+        productoDb.Unidad = viewModel.Producto.Unidad;
+        productoDb.Precio = viewModel.Producto.Precio;
+        productoDb.Impuesto = viewModel.Producto.Impuesto;
+        productoDb.Stock = viewModel.Producto.Stock;
+        productoDb.Stock_Minimo = viewModel.Producto.Stock_Minimo;
+        productoDb.Ubicacion = viewModel.Producto.Ubicacion;
+        productoDb.Estado_Id = viewModel.Producto.Estado_Id;
+
+        if (viewModel.ImagenArchivo is not null &&
+            viewModel.ImagenArchivo.Length > 0)
+        {
+            productoDb.Imagen =
+                await GuardarImagenAsync(viewModel.ImagenArchivo);
+        }
+
+        await _context.SaveChangesAsync();
+
+        TempData["SuccessMessage"] = "Producto actualizado correctamente.";
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    // SOLAMENTE ADMIN.
+    [Authorize(Roles = "Administrador")]
+    public async Task<IActionResult> CambiarPrecio(int? id)
+    {
+        if (id is null)
+        {
+            return NotFound();
+        }
+
+        var producto = await _context.Productos.FindAsync(id);
+
+        if (producto is null)
+        {
+            return NotFound();
+        }
+
+        return View(new PrecioViewModel
+        {
+            Producto_Id = producto.Producto_Id,
+            Nombre = producto.Nombre,
+            PrecioActual = producto.Precio,
+            PrecioNuevo = producto.Precio
+        });
+    }
+
+    // SOLAMENTE ADMIN.
+    [HttpPost]
+    [Authorize(Roles = "Administrador")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CambiarPrecio(PrecioViewModel viewModel)
+    {
+        var producto = await _context.Productos.FindAsync(
+            viewModel.Producto_Id);
+
+        if (producto is null)
+        {
+            return NotFound();
+        }
+
+        if (!ModelState.IsValid)
+        {
+            viewModel.Nombre = producto.Nombre;
+            viewModel.PrecioActual = producto.Precio;
+
+            return View(viewModel);
+        }
+
+        producto.Precio = viewModel.PrecioNuevo;
+
+        await _context.SaveChangesAsync();
+
+        TempData["SuccessMessage"] =
+            $"Precio de {producto.Nombre} actualizado.";
+
+        return RedirectToAction(
+            nameof(Details),
+            new { id = producto.Producto_Id });
+    }
+
+    // SOLAMENTE ADMIN.
+    // Los productos se archivan para conservar el historial.
+    [Authorize(Roles = "Administrador")]
+    public async Task<IActionResult> Archivar(int? id)
+    {
+        if (id is null)
+        {
+            return NotFound();
+        }
+
+        var producto = await _context.Productos
+            .Include(p => p.Categoria)
+            .FirstOrDefaultAsync(p => p.Producto_Id == id);
+
+        if (producto is null)
+        {
+            return NotFound();
+        }
+
+        return View(producto);
+    }
+
+    // SOLAMENTE ADMIN.
+    [HttpPost, ActionName("Archivar")]
+    [Authorize(Roles = "Administrador")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ArchivarConfirmado(int id)
+    {
+        var producto = await _context.Productos.FindAsync(id);
+
+        if (producto is null)
+        {
+            return RedirectToAction(nameof(Index));
+        }
+
+        producto.Estado_Id = 2;
+
+        await _context.SaveChangesAsync();
+
+        TempData["SuccessMessage"] = $"Archivaste {producto.Nombre}.";
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    // SOLAMENTE ADMIN.
+    [HttpPost]
+    [Authorize(Roles = "Administrador")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Restaurar(int id)
+    {
+        var producto = await _context.Productos.FindAsync(id);
+
+        if (producto is null)
+        {
+            return NotFound();
+        }
+
+        producto.Estado_Id = 1;
+
+        await _context.SaveChangesAsync();
+
+        TempData["SuccessMessage"] = $"Restauraste {producto.Nombre}.";
+
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    private void ValidarImagen(IFormFile? archivo)
+    {
+        if (archivo is null || archivo.Length == 0)
+        {
+            return;
+        }
+
+        var extension = Path.GetExtension(archivo.FileName)
+            .ToLowerInvariant();
+
+        if (extension != ".jpg" &&
+            extension != ".jpeg" &&
+            extension != ".png")
+        {
+            ModelState.AddModelError(
+                "ImagenArchivo",
+                "La foto debe ser JPG o PNG.");
+        }
+        else if (archivo.Length > 2 * 1024 * 1024)
+        {
+            ModelState.AddModelError(
+                "ImagenArchivo",
+                "La foto no puede pesar más de 2 MB.");
+        }
+    }
+
+    // Guarda la foto en wwwroot/img/productos.
+    private async Task<string> GuardarImagenAsync(IFormFile archivo)
+    {
+        var carpeta = Path.Combine(
+            _env.WebRootPath,
+            "img",
+            "productos");
+
+        Directory.CreateDirectory(carpeta);
+
+        var nombre = Guid.NewGuid().ToString("N") +
+            Path.GetExtension(archivo.FileName).ToLowerInvariant();
+
+        var ruta = Path.Combine(carpeta, nombre);
+
+        using var stream = new FileStream(ruta, FileMode.Create);
+
+        await archivo.CopyToAsync(stream);
+
+        return "/img/productos/" + nombre;
+    }
+
+    private async Task<ProductoFormViewModel> BuildViewModelAsync(
+        Producto producto)
+    {
+        return new ProductoFormViewModel
+        {
+            Producto = producto,
+            Categorias = await ObtenerCategoriasAsync(null),
+            Estados = await ObtenerEstadosAsync(null),
+            Impuestos =
+            [
+                new SelectListItem
+                {
+                    Value = "1.00",
+                    Text = "IVA 1 % (insumo agropecuario)"
+                },
+                new SelectListItem
+                {
+                    Value = "13.00",
+                    Text = "IVA 13 %"
+                }
+            ]
+        };
+    }
+
+    private async Task<List<SelectListItem>> ObtenerCategoriasAsync(
+        int? seleccionada)
+    {
+        var categorias = await _context.Categorias
+            .OrderBy(c => c.Nombre)
+            .ToListAsync();
+
+        return categorias.Select(c => new SelectListItem
+        {
+            Value = c.Categoria_Id.ToString(),
+            Text = c.Nombre,
+            Selected = c.Categoria_Id == seleccionada
+        }).ToList();
+    }
+
+    private async Task<List<SelectListItem>> ObtenerEstadosAsync(
+        int? seleccionado)
+    {
+        var estados = await _context.Estados
+            .OrderBy(e => e.Estado_Id)
+            .ToListAsync();
+
+        return estados.Select(e => new SelectListItem
+        {
+            Value = e.Estado_Id.ToString(),
+            Text = e.Nombre,
+            Selected = e.Estado_Id == seleccionado
+        }).ToList();
+    }
+
+    private static List<SelectListItem> ObtenerFiltroEstados(
+        int seleccionado)
+    {
+        return
+        [
+            new SelectListItem
+            {
+                Value = "1",
+                Text = "Activos",
+                Selected = seleccionado == 1
+            },
+            new SelectListItem
+            {
+                Value = "2",
+                Text = "Archivados",
+                Selected = seleccionado == 2
+            },
+            new SelectListItem
+            {
+                Value = "0",
+                Text = "Todos",
+                Selected = seleccionado == 0
+            }
+        ];
+    }
+}

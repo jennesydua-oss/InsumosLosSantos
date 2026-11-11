@@ -1,0 +1,19 @@
+@model ProductoFormViewModel
+@{
+    ViewData["Title"] = "Nuevo producto";
+}
+
+<div class="form-card p-4">
+    <h1 class="h3">Crear producto</h1>
+    <form asp-action="Create" method="post" enctype="multipart/form-data">
+        <partial name="_Form" model="Model" />
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary">Guardar</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Volver</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

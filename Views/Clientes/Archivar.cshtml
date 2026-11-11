@@ -1,0 +1,24 @@
+@model Cliente
+@{
+    ViewData["Title"] = "Archivar cliente";
+}
+
+<div class="form-card p-4">
+    <h1 class="h3">Archivar cliente</h1>
+    <p>El cliente sale de la lista activa, pero se conserva en los pedidos anteriores.</p>
+    <dl class="row">
+        <dt class="col-sm-3">Cédula</dt>
+        <dd class="col-sm-9">@Model.Cedula</dd>
+        <dt class="col-sm-3">Nombre</dt>
+        <dd class="col-sm-9">@Model.Nombre</dd>
+        <dt class="col-sm-3">Zona</dt>
+        <dd class="col-sm-9">@Model.Zona</dd>
+    </dl>
+    <form asp-action="Archivar" method="post">
+        <input type="hidden" asp-for="Cliente_Id" />
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger">Archivar</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+        </div>
+    </form>
+</div>

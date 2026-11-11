@@ -1,0 +1,24 @@
+@model Producto
+@{
+    ViewData["Title"] = "Archivar producto";
+}
+
+<div class="form-card p-4">
+    <h1 class="h3">Archivar producto</h1>
+    <p>El producto sale del catálogo, pero se conserva en los pedidos anteriores.</p>
+    <dl class="row">
+        <dt class="col-sm-3">Código</dt>
+        <dd class="col-sm-9">@Model.Codigo</dd>
+        <dt class="col-sm-3">Nombre</dt>
+        <dd class="col-sm-9">@Model.Nombre</dd>
+        <dt class="col-sm-3">Categoría</dt>
+        <dd class="col-sm-9">@Model.Categoria?.Nombre</dd>
+    </dl>
+    <form asp-action="Archivar" method="post">
+        <input type="hidden" asp-for="Producto_Id" />
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger">Archivar</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+        </div>
+    </form>
+</div>

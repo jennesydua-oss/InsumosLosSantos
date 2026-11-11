@@ -1,0 +1,64 @@
+@model ClienteFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+<div class="row g-3">
+    <div class="col-md-4">
+        <label asp-for="Cliente.Cedula" class="form-label"></label>
+        <input asp-for="Cliente.Cedula" class="form-control" />
+        <span asp-validation-for="Cliente.Cedula" class="text-danger"></span>
+    </div>
+    <div class="col-md-8">
+        <label asp-for="Cliente.Nombre" class="form-label"></label>
+        <input asp-for="Cliente.Nombre" class="form-control" />
+        <span asp-validation-for="Cliente.Nombre" class="text-danger"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Cliente.Zona" class="form-label"></label>
+        <select asp-for="Cliente.Zona" asp-items="Model.Zonas" class="form-select">
+            <option value="">Seleccione la zona</option>
+        </select>
+        <span asp-validation-for="Cliente.Zona" class="text-danger"></span>
+    </div>
+    <div class="col-md-8">
+        <label asp-for="Cliente.Direccion" class="form-label"></label>
+        <input asp-for="Cliente.Direccion" class="form-control" />
+        <span asp-validation-for="Cliente.Direccion" class="text-danger"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Cliente.Telefono" class="form-label"></label>
+        <input asp-for="Cliente.Telefono" class="form-control" />
+        <span asp-validation-for="Cliente.Telefono" class="text-danger"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Cliente.Contacto" class="form-label"></label>
+        <input asp-for="Cliente.Contacto" class="form-control" />
+        <span asp-validation-for="Cliente.Contacto" class="text-danger"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Cliente.Correo" class="form-label"></label>
+        <input asp-for="Cliente.Correo" class="form-control" type="email" />
+        <span asp-validation-for="Cliente.Correo" class="text-danger"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Cliente.Limite_Credito" class="form-label"></label>
+        <input asp-for="Cliente.Limite_Credito" class="form-control" type="number" step="0.01" />
+        <span asp-validation-for="Cliente.Limite_Credito" class="text-danger"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Cliente.Dias_Credito" class="form-label"></label>
+        <input asp-for="Cliente.Dias_Credito" class="form-control" type="number" />
+        <span asp-validation-for="Cliente.Dias_Credito" class="text-danger"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Cliente.Descuento_Id" class="form-label"></label>
+        <select asp-for="Cliente.Descuento_Id" asp-items="Model.Descuentos" class="form-select">
+            <option value="">Sin descuento</option>
+        </select>
+        <span asp-validation-for="Cliente.Descuento_Id" class="text-danger"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Cliente.Estado_Id" class="form-label"></label>
+        <select asp-for="Cliente.Estado_Id" asp-items="Model.Estados" class="form-select"></select>
+        <span asp-validation-for="Cliente.Estado_Id" class="text-danger"></span>
+    </div>
+</div>

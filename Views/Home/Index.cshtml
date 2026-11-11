@@ -1,0 +1,63 @@
+@model HomeDashboardViewModel
+
+@{
+    ViewData["Title"] = "Centro de control";
+}
+
+<h1 class="h3 mb-3">Centro de control</h1>
+
+<div class="row g-3">
+
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-label">Productos activos</div>
+            <div class="stat-value">@Model.ProductosActivos</div>
+
+            <a class="btn btn-sm btn-outline-primary mt-2"
+               asp-controller="Productos"
+               asp-action="Index">
+                Ver productos
+            </a>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-label">Bajo el mínimo</div>
+            <div class="stat-value">@Model.BajoMinimo</div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-label">Agotados</div>
+            <div class="stat-value">@Model.Agotados</div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-label">Clientes activos</div>
+            <div class="stat-value">@Model.ClientesActivos</div>
+
+            <a class="btn btn-sm btn-outline-primary mt-2"
+               asp-controller="Clientes"
+               asp-action="Index">
+                Ver clientes
+            </a>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-label">Pedidos</div>
+
+            <a class="btn btn-sm btn-outline-primary mt-2"
+               asp-controller="Pedidos"
+               asp-action="Index">
+                Ver pedidos
+            </a>
+        </div>
+    </div>
+
+</div>

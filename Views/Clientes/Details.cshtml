@@ -1,0 +1,40 @@
+@model Cliente
+@{
+    ViewData["Title"] = "Detalle cliente";
+}
+
+<div class="form-card p-4">
+    <h1 class="h3">@Model.Nombre</h1>
+    <dl class="row mb-0">
+        <dt class="col-sm-3">Cédula</dt>
+        <dd class="col-sm-9">@Model.Cedula</dd>
+        <dt class="col-sm-3">Zona</dt>
+        <dd class="col-sm-9">@Model.Zona</dd>
+        <dt class="col-sm-3">Dirección</dt>
+        <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.Direccion) ? "Sin dirección" : Model.Direccion)</dd>
+        <dt class="col-sm-3">Contacto</dt>
+        <dd class="col-sm-9">@Model.Telefono@(string.IsNullOrWhiteSpace(Model.Contacto) ? "" : ", " + Model.Contacto)</dd>
+        <dt class="col-sm-3">Correo</dt>
+        <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.Correo) ? "Sin correo" : Model.Correo)</dd>
+        <dt class="col-sm-3">Crédito</dt>
+        <dd class="col-sm-9">@($"₡{Model.Limite_Credito:N2}") a @Model.Dias_Credito días</dd>
+        <dt class="col-sm-3">Descuento</dt>
+        <dd class="col-sm-9">@(Model.Descuento is null ? "Sin descuento" : $"{Model.Descuento.Nombre}, {Model.Descuento.Porcentaje:0.##} % en cada compra")</dd>
+        <dt class="col-sm-3">Estado</dt>
+        <dd class="col-sm-9">@Model.Estado?.Nombre</dd>
+    </dl>
+    <div class="mt-3 d-flex gap-2">
+        <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.Cliente_Id">Editar</a>
+        @if (Model.Estado_Id == 1)
+        {
+            <a class="btn btn-outline-danger" asp-action="Archivar" asp-route-id="@Model.Cliente_Id">Archivar</a>
+        }
+        else
+        {
+            <form asp-action="Restaurar" asp-route-id="@Model.Cliente_Id" method="post">
+                <button type="submit" class="btn btn-outline-success">Restaurar</button>
+            </form>
+        }
+        <a class="btn btn-outline-secondary" asp-action="Index">Volver</a>
+    </div>
+</div>

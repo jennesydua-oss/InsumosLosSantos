@@ -1,0 +1,9 @@
+@* Mensajes que llegan por TempData desde los controladores (exito o error). *@
+@if (TempData["SuccessMessage"] is string message)
+{
+    <div class="alert alert-success shadow-sm">@message</div>
+}
+@if (TempData["ErrorMessage"] is string error)
+{
+    <div class="alert alert-danger shadow-sm">@error</div>
+}
