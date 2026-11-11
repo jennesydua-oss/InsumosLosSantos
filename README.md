@@ -34,6 +34,39 @@ que aparece en SSMS al conectarse (en JSON la barra va doble: `localhost\\SQLEXP
    `Database/01_Datos_Demo.sql` para tener productos y clientes de prueba.
 4. Presionar **F5**. Al arrancar se crean los usuarios de prueba.
 
+## API (Hito 2)
+
+Endpoints de apoyo para AJAX. **Solo usuarios autenticados**: sin sesion responden `401`.
+
+| Metodo | Ruta | Que hace |
+|---|---|---|
+| GET | `/api/productos/buscar?q=texto` | Hasta 10 productos activos cuyo nombre o codigo contiene el texto: `{ id, codigo, nombre, unidad, precio, impuesto, stock }` |
+| POST | `/api/pedidos/calcular` | Recibe `[{ productoId, cantidad, descuentoId }]` y responde `{ subtotal, impuestos, total, lineas }` |
+
+- El descuento se envia como `descuentoId` (catalogo de descuentos) y el servidor usa siempre los precios,
+  impuestos y porcentajes **de la base de datos**, nunca los que manda el navegador.
+- La regla de calculo vive en `Services/CalculadoraPedidos.cs` y la usan tanto la API como
+  `PedidosController` al guardar, asi el total que se ve en pantalla es el mismo que se guarda
+  (principio de responsabilidad unica).
+- La pantalla **Pedidos > Nuevo** (`wwwroot/js/pedidos-create.js`) usa las dos rutas: autosuggest al escribir
+  y recalculo de totales en vivo al cambiar cantidades o descuentos.
+
+## Inventario y bitacora de movimientos (Hito 2)
+
+Menu **Inventario** (solo **Administrador** y **Operaciones**; Ventas recibe "Acceso denegado").
+
+- Lista de existencias con filtros (todos, bajo el minimo, agotados), busqueda y paginacion.
+- **Registrar movimiento**: *Entrada* (compra a proveedor, devolucion) suma stock; *Salida* (dano, vencimiento,
+  perdida) resta stock. El inventario **nunca puede quedar negativo** (se valida en el servidor y la tabla
+  tiene un `CHECK`).
+- Cada cambio queda en la tabla **`Movimiento_Inventario`** (bitacora): producto, tipo, cantidad,
+  stock antes y despues, nota, usuario y fecha.
+- Al **confirmar un pedido** se registra automaticamente una salida tipo *Venta* por cada producto,
+  ligada al pedido (`Pedido_Id`).
+
+La tabla se crea con la migracion `AgregarMovimientosInventario`. Si ya tenia la base creada,
+solo ejecute de nuevo `Update-Database`.
+
 ### Usuarios de prueba
 
 | Usuario | Contrasena | Rol |

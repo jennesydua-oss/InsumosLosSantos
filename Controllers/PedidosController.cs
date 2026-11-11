@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using TiendaMVC.Data;
 using TiendaMVC.Models;
+using TiendaMVC.Services;
 
 namespace TiendaMVC.Controllers;
 
@@ -15,13 +16,16 @@ public class PedidosController : Controller
 {
     private readonly TiendaContext _context;
     private readonly UserManager<Usuario> _userManager;
+    private readonly ICalculadoraPedidos _calculadora;
 
     public PedidosController(
         TiendaContext context,
-        UserManager<Usuario> userManager)
+        UserManager<Usuario> userManager,
+        ICalculadoraPedidos calculadora)
     {
         _context = context;
         _userManager = userManager;
+        _calculadora = calculadora;
     }
 
     // GET: Pedidos
@@ -139,6 +143,7 @@ public class PedidosController : Controller
         try
         {
             var detalles = new List<DetallePedido>();
+            var movimientos = new List<MovimientoInventario>();
 
             decimal subtotal = 0;
             decimal impuestos = 0;
@@ -195,30 +200,21 @@ public class PedidosController : Controller
                     }
                 }
 
-                // Calcular los importes usando los valores reales de SQL Server.
+                // Calcular los importes con los valores reales de SQL Server,
+                // usando la misma regla que la API de cálculo en vivo.
                 decimal precioUnitario = producto.Precio;
                 decimal porcentajeImpuesto = producto.Impuesto;
-                decimal porcentajeDescuento = descuento?.Porcentaje ?? 0;
 
-                decimal importeBruto = precioUnitario * linea.Cantidad;
+                var importes = _calculadora.CalcularLinea(
+                    precioUnitario,
+                    porcentajeImpuesto,
+                    linea.Cantidad,
+                    descuento?.Porcentaje ?? 0);
 
-                decimal importeDescuento = importeBruto *
-                    (porcentajeDescuento / 100m);
+                decimal totalLinea = importes.Total;
 
-                decimal importeNeto = Math.Round(
-                    importeBruto - importeDescuento,
-                    2,
-                    MidpointRounding.AwayFromZero);
-
-                decimal impuestoLinea = Math.Round(
-                    importeNeto * (porcentajeImpuesto / 100m),
-                    2,
-                    MidpointRounding.AwayFromZero);
-
-                decimal totalLinea = importeNeto + impuestoLinea;
-
-                subtotal += importeNeto;
-                impuestos += impuestoLinea;
+                subtotal += importes.Subtotal;
+                impuestos += importes.Impuesto;
 
                 // Guardar los valores históricos de la venta.
                 detalles.Add(new DetallePedido
@@ -232,8 +228,20 @@ public class PedidosController : Controller
                     Estado_Id = 1
                 });
 
-                // Descontar las unidades del inventario.
+                // Descontar las unidades del inventario y dejarlo en la bitácora.
+                int stockAnterior = producto.Stock;
                 producto.Stock -= linea.Cantidad;
+
+                movimientos.Add(new MovimientoInventario
+                {
+                    Producto_Id = producto.Producto_Id,
+                    Tipo = TiposMovimiento.Venta,
+                    Cantidad = linea.Cantidad,
+                    Stock_Anterior = stockAnterior,
+                    Stock_Nuevo = producto.Stock,
+                    Usuario_Id = usuario.Id,
+                    Fecha = DateTime.Now
+                });
             }
 
             subtotal = Math.Round(subtotal, 2);
@@ -252,6 +260,15 @@ public class PedidosController : Controller
             };
 
             _context.Pedidos.Add(pedido);
+
+            // Cada salida queda ligada al pedido (EF asigna el Pedido_Id al guardar).
+            foreach (var movimiento in movimientos)
+            {
+                movimiento.Pedido = pedido;
+                movimiento.Nota = "Venta registrada en pedido";
+            }
+
+            _context.MovimientosInventario.AddRange(movimientos);
 
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();

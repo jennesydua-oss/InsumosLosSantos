@@ -1,115 +1,132 @@
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<Usuario> UserManager
+@{
+    // Datos del usuario para la barra superior (solo presentación).
+    var autenticado = User.Identity?.IsAuthenticated == true;
+    var nombreUsuario = User.Identity?.Name ?? "";
 
+    if (autenticado)
+    {
+        var usuarioActual = await UserManager.GetUserAsync(User);
+        if (!string.IsNullOrWhiteSpace(usuarioActual?.Nombre))
+        {
+            nombreUsuario = usuarioActual.Nombre;
+        }
+    }
+
+    // Iniciales para el círculo del usuario (ej. "María Solano" -> "MS").
+    var iniciales = string.Concat(
+        nombreUsuario
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Take(2)
+            .Select(p => char.ToUpper(p[0])));
+
+    // Nombre del rol tal como se muestra en el diseño.
+    var rolVisible =
+        User.IsInRole("Administrador") ? "Administración" :
+        User.IsInRole("Ventas") ? "Ventas" :
+        User.IsInRole("Operaciones") ? "Operaciones" : "";
+
+    // Controlador actual, para subrayar la opción activa del menú.
+    var controladorActual = ViewContext.RouteData.Values["controller"]?.ToString();
+
+    string ClaseMenu(string controlador) =>
+        string.Equals(controladorActual, controlador, StringComparison.OrdinalIgnoreCase)
+            ? "nav-link active"
+            : "nav-link";
+}
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - AgroSantos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&display=swap" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm mb-4">
-            <div class="container">
-                <a class="navbar-brand fw-semibold"
-                   asp-area=""
-                   asp-controller="Home"
-                   asp-action="Index">
-                    AgroSantos
+        <nav class="navbar navbar-expand-lg navbar-dark barra-superior">
+            <div class="container-fluid barra-superior__contenido">
+                <a class="marca" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="marca__placa">
+                        <img src="~/img/isotipo.svg" alt="" width="37" height="34" />
+                    </span>
+                    <span class="marca__texto">Agro<span>Santos</span></span>
                 </a>
 
-                <button class="navbar-toggler" type="button"
-                        data-bs-toggle="collapse"
-                        data-bs-target=".navbar-collapse"
-                        aria-controls="navbarSupportedContent"
-                        aria-expanded="false"
-                        aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
+                @if (autenticado)
+                {
+                    <button class="navbar-toggler" type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#menuPrincipal"
+                            aria-controls="menuPrincipal"
+                            aria-expanded="false"
+                            aria-label="Abrir menú">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
 
-                <div class="navbar-collapse collapse">
-                    <ul class="navbar-nav me-auto gap-lg-2">
-                        <li class="nav-item">
-                            <a class="nav-link text-white"
-                               asp-controller="Home"
-                               asp-action="Index">
-                                Centro de control
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link text-white"
-                               asp-controller="Productos"
-                               asp-action="Index">
-                                Productos
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link text-white"
-                               asp-controller="Clientes"
-                               asp-action="Index">
-                                Clientes
-                            </a>
-                        </li>
-                        <li class="nav-item">
-        <a class="nav-link text-white"
-           asp-controller="Pedidos"
-           asp-action="Index">
-            Pedidos
-        </a>
-    </li>
-                    </ul>
-
-                    <ul class="navbar-nav ms-auto align-items-lg-center">
-                        @if (User.Identity != null && User.Identity.IsAuthenticated)
-                        {
+                    <div class="collapse navbar-collapse" id="menuPrincipal">
+                        <ul class="navbar-nav me-auto">
                             <li class="nav-item">
-                                <span class="nav-link text-white">
-                                    <i class="bi bi-person-circle"></i>
-                                    @User.Identity.Name
-                                </span>
+                                <a class="@ClaseMenu("Home")" asp-controller="Home" asp-action="Index">Centro de control</a>
                             </li>
+                            <li class="nav-item">
+                                <a class="@ClaseMenu("Productos")" asp-controller="Productos" asp-action="Index">Productos</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="@ClaseMenu("Clientes")" asp-controller="Clientes" asp-action="Index">Clientes</a>
+                            </li>
+                            @if (User.IsInRole("Administrador") || User.IsInRole("Operaciones"))
+                            {
+                                <li class="nav-item">
+                                    <a class="@ClaseMenu("Inventario")" asp-controller="Inventario" asp-action="Index">Inventario</a>
+                                </li>
+                            }
+                            <li class="nav-item">
+                                <a class="@ClaseMenu("Pedidos")" asp-controller="Pedidos" asp-action="Index">Pedidos</a>
+                            </li>
+                        </ul>
 
-                            <li class="nav-item">
-                                <form asp-controller="Account"
-                                      asp-action="Logout"
-                                      method="post">
-                                    <button type="submit"
-                                            class="btn btn-outline-light btn-sm">
-                                        Cerrar sesión
-                                    </button>
-                                </form>
-                            </li>
-                        }
-                        else
-                        {
-                            <li class="nav-item">
-                                <a class="btn btn-outline-light btn-sm"
-                                   asp-controller="Account"
-                                   asp-action="Login">
-                                    Iniciar sesión
-                                </a>
-                            </li>
-                        }
-                    </ul>
-                </div>
+                        <div class="usuario">
+                            <span class="usuario__avatar">@iniciales</span>
+                            <span class="usuario__datos">
+                                <span class="usuario__nombre">@nombreUsuario</span>
+                                <span class="usuario__rol">@rolVisible</span>
+                            </span>
+                            <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                                <button type="submit" class="usuario__salir" title="Cerrar sesión" aria-label="Cerrar sesión">
+                                    <img src="~/img/icono-logout.svg" alt="" width="20" height="20" />
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                }
             </div>
         </nav>
     </header>
 
-    <div class="container">
-        <main role="main" class="pb-3">
-            <partial name="_Alerts" />
-            @RenderBody()
-        </main>
-    </div>
+    <main role="main" class="contenido">
+        <partial name="_Alerts" />
+        @RenderBody()
+    </main>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            AgroSantos | SC-601 Programación Avanzada
-        </div>
+    <footer class="linea-estado">
+        <span class="linea-estado__punto linea-estado__punto--exito"></span>
+        <span class="linea-estado__fuerte">Conectado</span>
+        <span>Bodega principal, San Marcos de Tarrazú</span>
+        <span class="linea-estado__espacio"></span>
+        @if (rolVisible != "")
+        {
+            <span class="linea-estado__sesion">
+                <span class="linea-estado__punto"></span>
+                Sesión de @rolVisible
+            </span>
+        }
+        <span class="linea-estado__tenue">SC-601 Programación Avanzada</span>
     </footer>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

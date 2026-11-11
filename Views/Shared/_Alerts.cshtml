@@ -1,9 +1,20 @@
-@* Mensajes que llegan por TempData desde los controladores (exito o error). *@
-@if (TempData["SuccessMessage"] is string message)
-{
-    <div class="alert alert-success shadow-sm">@message</div>
+@* Mensajes que llegan por TempData desde los controladores (exito o error).
+   "Mensaje" es la clave que usa PedidosController al registrar un pedido. *@
+@{
+    var exito = TempData["SuccessMessage"] as string ?? TempData["Mensaje"] as string;
+    var error = TempData["ErrorMessage"] as string;
 }
-@if (TempData["ErrorMessage"] is string error)
+@if (exito != null)
 {
-    <div class="alert alert-danger shadow-sm">@error</div>
+    <div class="alert alert-success aviso" role="status">
+        <span class="aviso__icono" aria-hidden="true">✓</span>
+        <span>@exito</span>
+    </div>
+}
+@if (error != null)
+{
+    <div class="alert alert-danger aviso" role="alert">
+        <span class="aviso__icono" aria-hidden="true">!</span>
+        <span>@error</span>
+    </div>
 }

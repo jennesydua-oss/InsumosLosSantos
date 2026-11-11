@@ -1,59 +1,698 @@
+/* =====================================================================
+   AgroSantos - tema visual basado en el Figma "Agro Insumos v2".
+   Solo presentación: sobrescribe estilos de Bootstrap 5.3 para que
+   las vistas existentes tomen los colores y formas del diseño.
+   ===================================================================== */
+
+/* ---------- Tokens del diseño (variables de Figma) ---------- */
+:root {
+    --marca-bosque: #1f3a2b;
+    --marca-crema: #f8f6ef;
+    --marca-salvia: #a7b895;
+    --marca-vino: #7a2e3a;
+    --rol-ventas-claro: #e0aeb5;
+
+    --texto-principal: #1e2a22;
+    --texto-secundario: #5e6b60;
+    --texto-tenue: #7c857b;
+    --texto-sobre-oscuro: #f8f6ef;
+
+    --superficie-fondo: #efeae0;
+    --superficie-tarjeta: #fffefa;
+    --superficie-salvia: #eef2ea;
+
+    --borde-suave: #e4e0d3;
+    --borde-fuerte: #cfcab9;
+
+    --estado-exito: #3f6b45;
+    --estado-atencion: #8a6324;
+
+    --radio-tarjeta: 18px;
+    --radio-campo: 14px;
+    --radio-pildora: 999px;
+
+    /* Variables de Bootstrap para que sus componentes usen la paleta. */
+    --bs-body-font-family: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --bs-body-color: var(--texto-principal);
+    --bs-body-bg: var(--superficie-fondo);
+    --bs-secondary-color: var(--texto-secundario);
+    --bs-border-color: var(--borde-suave);
+    --bs-primary: #1f3a2b;
+    --bs-primary-rgb: 31, 58, 43;
+    --bs-danger: #7a2e3a;
+    --bs-danger-rgb: 122, 46, 58;
+    --bs-success: #3f6b45;
+    --bs-success-rgb: 63, 107, 69;
+    --bs-link-color: #1f3a2b;
+    --bs-link-color-rgb: 31, 58, 43;
+    --bs-link-hover-color: #7a2e3a;
+    --bs-link-hover-color-rgb: 122, 46, 58;
+    --bs-focus-ring-color: rgba(31, 58, 43, 0.25);
+}
+
+/* ---------- Base ---------- */
 html {
-  font-size: 14px;
-  position: relative;
-  min-height: 100%;
+    font-size: 15px;
 }
 
 @media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
+    html {
+        font-size: 16px;
+    }
 }
 
 body {
-  margin-bottom: 60px;
-  background: #f4f7fb;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--superficie-fondo);
+    color: var(--texto-principal);
+    font-family: var(--bs-body-font-family);
+    font-weight: 500;
 }
 
-.btn:focus,
-.btn:active:focus,
-.btn-link.nav-link:focus,
-.form-control:focus,
-.form-select:focus,
-.form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+    color: var(--texto-principal);
+    font-weight: 700;
+    letter-spacing: -0.01em;
 }
 
-.footer {
-  position: absolute;
-  bottom: 0;
-  width: 100%;
-  white-space: nowrap;
-  line-height: 60px;
+.text-muted {
+    color: var(--texto-secundario) !important;
+}
+
+.text-danger {
+    color: var(--marca-vino) !important;
+}
+
+.text-success {
+    color: var(--estado-exito) !important;
+}
+
+.text-warning {
+    color: var(--estado-atencion) !important;
+}
+
+/* ---------- Barra superior ---------- */
+.barra-superior {
+    background: var(--marca-bosque);
+    padding: 0;
+    min-height: 68px;
+}
+
+.barra-superior__contenido {
+    gap: 18px;
+    padding: 0 24px;
+    min-height: 68px;
+}
+
+.marca {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+}
+
+.marca__placa {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--marca-crema);
+    border-radius: 10px;
+    padding: 3px 4px;
+}
+
+.marca__texto {
+    color: var(--marca-crema);
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.42px;
+}
+
+.marca__texto span {
+    color: var(--rol-ventas-claro);
+}
+
+.barra-superior .navbar-nav {
+    align-self: stretch;
+}
+
+.barra-superior .nav-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    padding: 0 11px !important;
+    color: var(--marca-salvia);
+    font-size: 16px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.barra-superior .nav-link:hover,
+.barra-superior .nav-link:focus {
+    color: var(--texto-sobre-oscuro);
+}
+
+.barra-superior .nav-link.active {
+    color: var(--texto-sobre-oscuro);
+    font-weight: 700;
+}
+
+/* Subrayado crema de la opción activa (borde inferior de la barra). */
+.barra-superior .nav-link.active::after {
+    content: "";
+    position: absolute;
+    left: 11px;
+    right: 11px;
+    bottom: 0;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background: var(--marca-crema);
+}
+
+.usuario {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.usuario__avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--marca-crema);
+    color: var(--marca-bosque);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.usuario__datos {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.usuario__nombre {
+    color: var(--texto-sobre-oscuro);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.usuario__rol {
+    color: var(--marca-salvia);
+    font-size: 14px;
+}
+
+.usuario__salir {
+    display: flex;
+    margin-left: 8px;
+    padding: 8px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+}
+
+.usuario__salir:hover,
+.usuario__salir:focus-visible {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* Menú desplegado en pantallas pequeñas. */
+@media (max-width: 991.98px) {
+    .barra-superior .navbar-collapse {
+        padding-bottom: 14px;
+    }
+
+    .barra-superior .nav-link {
+        padding: 10px 0 !important;
+    }
+
+    .barra-superior .nav-link.active::after {
+        left: 0;
+        right: auto;
+        width: 40px;
+    }
+
+    .usuario {
+        padding-top: 10px;
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+}
+
+/* ---------- Contenido y línea de estado ---------- */
+.contenido {
+    flex: 1 0 auto;
+    width: 100%;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 24px 32px 32px;
+}
+
+@media (max-width: 575.98px) {
+    .contenido {
+        padding: 18px 16px 24px;
+    }
+}
+
+.linea-estado {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    min-height: 30px;
+    padding: 4px 32px;
+    background: var(--superficie-tarjeta);
+    border-top: 1px solid var(--borde-suave);
+    color: var(--texto-secundario);
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.linea-estado__fuerte,
+.linea-estado__sesion {
+    font-weight: 600;
+}
+
+.linea-estado__sesion {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.linea-estado__espacio {
+    flex: 1;
+}
+
+.linea-estado__tenue {
+    color: var(--texto-tenue);
+}
+
+.linea-estado__punto {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--marca-bosque);
+    flex-shrink: 0;
+}
+
+.linea-estado__punto--exito {
+    width: 7px;
+    height: 7px;
+    background: var(--estado-exito);
+}
+
+@media (max-width: 767.98px) {
+    .linea-estado {
+        gap: 12px;
+        padding: 4px 16px;
+    }
+
+    .linea-estado > span:nth-child(3),
+    .linea-estado__tenue {
+        display: none;
+    }
+}
+
+/* ---------- Botones (forma de píldora) ---------- */
+.btn {
+    --bs-btn-font-weight: 600;
+    --bs-btn-padding-x: 22px;
+    --bs-btn-padding-y: 10px;
+    --bs-btn-border-radius: var(--radio-pildora);
+    --bs-btn-focus-shadow-rgb: 31, 58, 43;
+}
+
+.btn-sm {
+    --bs-btn-padding-x: 14px;
+    --bs-btn-padding-y: 5px;
+    --bs-btn-font-size: 0.875rem;
+    --bs-btn-border-radius: var(--radio-pildora);
+}
+
+.btn-primary,
+.btn-success,
+.btn-dark {
+    --bs-btn-bg: var(--marca-bosque);
+    --bs-btn-border-color: var(--marca-bosque);
+    --bs-btn-color: var(--texto-sobre-oscuro);
+    --bs-btn-hover-bg: #2b4d3a;
+    --bs-btn-hover-border-color: #2b4d3a;
+    --bs-btn-hover-color: var(--texto-sobre-oscuro);
+    --bs-btn-active-bg: #16291f;
+    --bs-btn-active-border-color: #16291f;
+    --bs-btn-active-color: var(--texto-sobre-oscuro);
+    --bs-btn-disabled-bg: var(--marca-bosque);
+    --bs-btn-disabled-border-color: var(--marca-bosque);
+}
+
+.btn-secondary {
+    --bs-btn-bg: var(--superficie-salvia);
+    --bs-btn-border-color: var(--superficie-salvia);
+    --bs-btn-color: var(--marca-bosque);
+    --bs-btn-hover-bg: #e1e8da;
+    --bs-btn-hover-border-color: #e1e8da;
+    --bs-btn-hover-color: var(--marca-bosque);
+    --bs-btn-active-bg: #d6dfcd;
+    --bs-btn-active-border-color: #d6dfcd;
+    --bs-btn-active-color: var(--marca-bosque);
+}
+
+.btn-outline-primary,
+.btn-outline-secondary,
+.btn-outline-success {
+    --bs-btn-color: var(--marca-bosque);
+    --bs-btn-bg: var(--superficie-tarjeta);
+    --bs-btn-border-color: var(--borde-fuerte);
+    --bs-btn-hover-bg: var(--superficie-salvia);
+    --bs-btn-hover-border-color: var(--borde-fuerte);
+    --bs-btn-hover-color: var(--marca-bosque);
+    --bs-btn-active-bg: #e1e8da;
+    --bs-btn-active-border-color: var(--borde-fuerte);
+    --bs-btn-active-color: var(--marca-bosque);
+}
+
+.btn-danger {
+    --bs-btn-bg: var(--marca-vino);
+    --bs-btn-border-color: var(--marca-vino);
+    --bs-btn-color: var(--texto-sobre-oscuro);
+    --bs-btn-hover-bg: #64242f;
+    --bs-btn-hover-border-color: #64242f;
+    --bs-btn-hover-color: var(--texto-sobre-oscuro);
+    --bs-btn-active-bg: #521d26;
+    --bs-btn-active-border-color: #521d26;
+}
+
+.btn-outline-danger {
+    --bs-btn-color: var(--marca-vino);
+    --bs-btn-bg: transparent;
+    --bs-btn-border-color: #d9b7bc;
+    --bs-btn-hover-bg: #f6e9eb;
+    --bs-btn-hover-border-color: #d9b7bc;
+    --bs-btn-hover-color: var(--marca-vino);
+    --bs-btn-active-bg: #f0dade;
+    --bs-btn-active-border-color: #d9b7bc;
+    --bs-btn-active-color: var(--marca-vino);
+}
+
+.btn-link {
+    --bs-btn-color: var(--marca-bosque);
+    --bs-btn-hover-color: var(--marca-vino);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* ---------- Tarjetas ---------- */
+.card,
+.form-card,
+.table-card,
+.stat-card {
+    background: var(--superficie-tarjeta);
+    border: 1px solid var(--borde-suave);
+    border-radius: var(--radio-tarjeta);
+    box-shadow: none !important;
+}
+
+.card {
+    --bs-card-bg: var(--superficie-tarjeta);
+    --bs-card-border-color: var(--borde-suave);
+    --bs-card-border-radius: var(--radio-tarjeta);
+    --bs-card-inner-border-radius: calc(var(--radio-tarjeta) - 1px);
+    --bs-card-cap-bg: transparent;
+    /* Sin overflow: hidden, para no recortar listas desplegables
+       (por ejemplo el autosuggest de productos en Nuevo pedido). */
+}
+
+/* La tarjeta donde el usuario está escribiendo queda por encima de las
+   siguientes, así su lista desplegable no queda tapada. */
+.card:focus-within {
+    z-index: 5;
+}
+
+.card-header {
+    padding: 16px 20px 6px;
+    border-bottom: 0;
+    color: var(--texto-principal);
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.card-body {
+    padding: 16px 20px;
+}
+
+.table-card {
+    overflow: hidden;
 }
 
 .stat-card {
-  background: white;
-  border-radius: 1rem;
-  padding: 1.25rem;
-  box-shadow: 0 10px 30px rgba(31, 41, 55, 0.08);
-  height: 100%;
+    height: 100%;
+    padding: 20px;
 }
 
 .stat-label {
-  color: #6b7280;
-  font-size: 0.95rem;
+    color: var(--texto-secundario);
+    font-size: 0.95rem;
+    font-weight: 600;
 }
 
 .stat-value {
-  color: #0f172a;
-  font-size: 2rem;
-  font-weight: 700;
+    color: var(--texto-principal);
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
 }
 
-.table-card,
-.form-card {
-  background: white;
-  border-radius: 1rem;
-  box-shadow: 0 10px 30px rgba(31, 41, 55, 0.08);
+.shadow-sm {
+    box-shadow: none !important;
+}
+
+/* ---------- Tablas (filas como la lista de productos del Figma) ---------- */
+.table {
+    --bs-table-bg: var(--superficie-tarjeta);
+    --bs-table-color: var(--texto-principal);
+    --bs-table-border-color: var(--borde-suave);
+    --bs-table-striped-bg: transparent;
+    --bs-table-hover-bg: var(--superficie-salvia);
+    --bs-table-hover-color: var(--texto-principal);
+    margin-bottom: 0;
+}
+
+.table > :not(caption) > * > * {
+    padding: 12px 20px;
+    border-bottom-color: var(--borde-suave);
+}
+
+.table > thead > tr > th,
+.table > thead.table-dark > tr > th {
+    --bs-table-bg: var(--superficie-tarjeta);
+    --bs-table-color: var(--texto-secundario);
+    background: var(--superficie-tarjeta);
+    color: var(--texto-secundario);
+    border-bottom: 1px solid var(--borde-suave);
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.table > tbody > tr:last-child > * {
+    border-bottom: 0;
+}
+
+/* ---------- Formularios ---------- */
+.form-label {
+    color: var(--texto-principal);
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.form-control,
+.form-select {
+    background-color: var(--superficie-tarjeta);
+    border: 1px solid var(--borde-fuerte);
+    border-radius: var(--radio-campo);
+    color: var(--texto-principal);
+    font-weight: 500;
+    padding: 9px 16px;
+}
+
+.form-select {
+    padding-right: 40px;
+}
+
+.form-control-sm,
+.form-select-sm {
+    border-radius: 10px;
+    padding: 4px 10px;
+}
+
+.form-select-sm {
+    padding-right: 32px;
+}
+
+.form-control::placeholder {
+    color: var(--texto-tenue);
+}
+
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus,
+.btn:focus-visible {
+    border-color: var(--marca-bosque);
+    box-shadow: 0 0 0 3px rgba(31, 58, 43, 0.18);
+}
+
+.form-check-input:checked {
+    background-color: var(--marca-bosque);
+    border-color: var(--marca-bosque);
+}
+
+.input-group-text {
+    background: var(--superficie-salvia);
+    border-color: var(--borde-fuerte);
+    color: var(--texto-secundario);
+}
+
+.input-group > :first-child {
+    border-top-left-radius: var(--radio-campo);
+    border-bottom-left-radius: var(--radio-campo);
+}
+
+.input-group > :last-child {
+    border-top-right-radius: var(--radio-campo);
+    border-bottom-right-radius: var(--radio-campo);
+}
+
+.validation-summary-errors ul {
+    margin-bottom: 0;
+}
+
+/* ---------- Paginación ---------- */
+.pagination {
+    --bs-pagination-bg: transparent;
+    --bs-pagination-border-width: 0;
+    --bs-pagination-color: var(--texto-secundario);
+    --bs-pagination-hover-bg: var(--superficie-salvia);
+    --bs-pagination-hover-color: var(--marca-bosque);
+    --bs-pagination-focus-box-shadow: 0 0 0 3px rgba(31, 58, 43, 0.18);
+    --bs-pagination-active-bg: var(--marca-bosque);
+    --bs-pagination-active-color: var(--texto-sobre-oscuro);
+    --bs-pagination-disabled-bg: transparent;
+    --bs-pagination-disabled-color: var(--texto-secundario);
+    gap: 8px;
+    align-items: center;
+}
+
+.page-link {
+    border-radius: 8px !important;
+    padding: 5px 11px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* "Anterior" y "Siguiente" como botones de texto. */
+.page-item:first-child .page-link,
+.page-item:last-child .page-link {
+    color: var(--marca-bosque);
+    font-size: 15px;
+    padding: 8px 12px;
+    border-radius: var(--radio-pildora) !important;
+}
+
+.page-item.disabled .page-link {
+    opacity: 0.4;
+}
+
+/* ---------- Avisos (como el toast del Figma) ---------- */
+.alert {
+    --bs-alert-border-radius: 14px;
+    border: 0;
+    font-weight: 600;
+}
+
+.aviso {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 20px;
+}
+
+.alert-success.aviso {
+    background: var(--marca-bosque);
+    color: var(--texto-sobre-oscuro);
+}
+
+.alert-danger {
+    background: #f6e9eb;
+    color: var(--marca-vino);
+}
+
+.alert-warning {
+    background: #f5ecd9;
+    color: var(--estado-atencion);
+}
+
+.alert-info {
+    background: var(--superficie-salvia);
+    color: var(--marca-bosque);
+}
+
+.aviso__icono {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    font-weight: 700;
+}
+
+.alert-danger .aviso__icono {
+    border-radius: 50%;
+    background: var(--marca-vino);
+    color: var(--texto-sobre-oscuro);
+    font-size: 13px;
+}
+
+/* ---------- Pestañas y etiquetas ---------- */
+.nav-tabs {
+    --bs-nav-tabs-border-width: 0;
+    gap: 22px;
+}
+
+.nav-tabs .nav-link {
+    padding: 0 0 6px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--texto-secundario);
+    font-weight: 600;
+}
+
+.nav-tabs .nav-link.active {
+    border-bottom-color: var(--marca-bosque);
+    background: transparent;
+    color: var(--texto-principal);
+    font-weight: 700;
+}
+
+.badge {
+    border-radius: var(--radio-pildora);
+    font-weight: 600;
+    padding: 5px 10px;
+}
+
+.list-group {
+    --bs-list-group-bg: var(--superficie-tarjeta);
+    --bs-list-group-border-color: var(--borde-suave);
+    --bs-list-group-border-radius: 14px;
+    --bs-list-group-action-hover-bg: var(--superficie-salvia);
+    --bs-list-group-active-bg: var(--marca-bosque);
+    --bs-list-group-active-border-color: var(--marca-bosque);
 }

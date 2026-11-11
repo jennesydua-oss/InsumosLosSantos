@@ -383,6 +383,62 @@ namespace TiendaMVC.Migrations
                         });
                 });
 
+            modelBuilder.Entity("TiendaMVC.Models.MovimientoInventario", b =>
+                {
+                    b.Property<int>("Movimiento_Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Movimiento_Id"));
+
+                    b.Property<int>("Cantidad")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Nota")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int?>("Pedido_Id")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Producto_Id")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Stock_Anterior")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Stock_Nuevo")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("Usuario_Id")
+                        .HasColumnType("int");
+
+                    b.HasKey("Movimiento_Id");
+
+                    b.HasIndex("Pedido_Id");
+
+                    b.HasIndex("Usuario_Id");
+
+                    b.HasIndex("Producto_Id", "Fecha");
+
+                    b.ToTable("Movimiento_Inventario", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Movimiento_Inventario_Cantidad", "[Cantidad] > 0");
+
+                            t.HasCheckConstraint("CK_Movimiento_Inventario_Stock", "[Stock_Nuevo] >= 0");
+
+                            t.HasCheckConstraint("CK_Movimiento_Inventario_Tipo", "[Tipo] IN ('Entrada', 'Salida', 'Venta')");
+                        });
+                });
+
             modelBuilder.Entity("TiendaMVC.Models.Pedido", b =>
                 {
                     b.Property<int>("Pedido_Id")
@@ -756,6 +812,35 @@ namespace TiendaMVC.Migrations
                     b.Navigation("Pedido");
 
                     b.Navigation("Producto");
+                });
+
+            modelBuilder.Entity("TiendaMVC.Models.MovimientoInventario", b =>
+                {
+                    b.HasOne("TiendaMVC.Models.Pedido", "Pedido")
+                        .WithMany()
+                        .HasForeignKey("Pedido_Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_Movimiento_Inventario_Pedido");
+
+                    b.HasOne("TiendaMVC.Models.Producto", "Producto")
+                        .WithMany()
+                        .HasForeignKey("Producto_Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_Movimiento_Inventario_Productos");
+
+                    b.HasOne("TiendaMVC.Models.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("Usuario_Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_Movimiento_Inventario_Usuarios");
+
+                    b.Navigation("Pedido");
+
+                    b.Navigation("Producto");
+
+                    b.Navigation("Usuario");
                 });
 
             modelBuilder.Entity("TiendaMVC.Models.Pedido", b =>

@@ -6,24 +6,19 @@ $(function () {
     var $cuerpo = $('#cuerpoLineas');
     var $mensajeSinProductos = $('#mensajeSinProductos');
 
-    var descuentos = window.descuentosDisponibles || [];
     var temporizador;
+    var temporizadorCalculo;
+    var numeroCalculo = 0; // Para ignorar respuestas viejas si llegan desordenadas.
     var contador = 0; // Índice usado para nombrar los inputs de cada línea.
 
     function formatoMoneda(valor) {
         return (Math.round(valor * 100) / 100).toFixed(2);
     }
 
-    // Arma las opciones del <select> de descuento para una línea nueva.
+    // Opciones del <select> de descuento para una línea nueva. Se copian de la
+    // plantilla oculta #plantillaDescuentos que arma el servidor en la vista.
     function opcionesDescuento() {
-        var html = '<option value="">Sin descuento</option>';
-
-        descuentos.forEach(function (d) {
-            html += '<option value="' + d.id + '" data-porcentaje="' + d.porcentaje + '">' +
-                d.nombre + ' (' + Number(d.porcentaje).toFixed(2) + '%)</option>';
-        });
-
-        return html;
+        return $('#plantillaDescuentos').html();
     }
 
     // --- Búsqueda de productos (API + AJAX) ---------------------------
@@ -39,7 +34,7 @@ $(function () {
         }
 
         temporizador = setTimeout(function () {
-            $.getJSON('/Productos/Buscar', { termino: termino })
+            $.getJSON('/api/productos/buscar', { q: termino })
                 .done(function (productos) {
                     mostrarResultados(productos);
                 })
@@ -96,7 +91,6 @@ $(function () {
 
             $cantidad.val(Math.min(nuevaCantidad, producto.stock));
 
-            recalcularFila($filaExistente);
             recalcularTotales();
             return;
         }
@@ -148,7 +142,6 @@ $(function () {
 
         $cuerpo.append($fila);
 
-        recalcularFila($fila);
         recalcularTotales();
         actualizarVisibilidad();
     }
@@ -169,7 +162,6 @@ $(function () {
             }
         }
 
-        recalcularFila($fila);
         recalcularTotales();
     });
 
@@ -180,44 +172,85 @@ $(function () {
         actualizarVisibilidad();
     });
 
-    // Calcula el impuesto y el total de una línea, igual que en el servidor:
-    // importeNeto = (precio * cantidad) - descuento; impuesto = importeNeto * %IVA.
-    function recalcularFila($fila) {
-        var precio = parseFloat($fila.attr('data-precio')) || 0;
-        var impuestoPct = parseFloat($fila.attr('data-impuesto')) || 0;
-        var cantidad = parseInt($fila.find('.input-cantidad').val(), 10) || 0;
+    // --- Cálculo de totales en vivo (API POST /api/pedidos/calcular) ----
+    // El navegador solo manda producto, cantidad y descuento elegido; el
+    // servidor responde los importes usando los precios reales de la base.
 
-        var $opcionDescuento = $fila.find('.input-descuento option:selected');
-        var descuentoPct = parseFloat($opcionDescuento.attr('data-porcentaje')) || 0;
-
-        var importeBruto = precio * cantidad;
-        var importeDescuento = importeBruto * (descuentoPct / 100);
-        var importeNeto = Math.round((importeBruto - importeDescuento) * 100) / 100;
-        var impuestoLinea = Math.round(importeNeto * (impuestoPct / 100) * 100) / 100;
-        var totalLinea = importeNeto + impuestoLinea;
-
-        $fila.attr('data-neto', importeNeto);
-        $fila.attr('data-impuesto-calculado', impuestoLinea);
-
-        $fila.find('.celda-impuesto').text(formatoMoneda(impuestoLinea));
-        $fila.find('.celda-total').text(formatoMoneda(totalLinea));
-    }
-
-    function recalcularTotales() {
-        var subtotal = 0;
-        var impuestos = 0;
-
-        $cuerpo.find('tr').each(function () {
-            subtotal += parseFloat($(this).attr('data-neto')) || 0;
-            impuestos += parseFloat($(this).attr('data-impuesto-calculado')) || 0;
-        });
-
-        subtotal = Math.round(subtotal * 100) / 100;
-        impuestos = Math.round(impuestos * 100) / 100;
-
+    function mostrarTotales(subtotal, impuestos, total) {
         $('#totalSubtotal').text(formatoMoneda(subtotal));
         $('#totalImpuestos').text(formatoMoneda(impuestos));
-        $('#totalGeneral').text(formatoMoneda(subtotal + impuestos));
+        $('#totalGeneral').text(formatoMoneda(total));
+    }
+
+    function mostrarErrorCalculo(mensaje) {
+        $('#errorCalculo').text(mensaje).toggle(!!mensaje);
+    }
+
+    // Espera un momento después del último cambio para no llamar a la API en
+    // cada tecla.
+    function recalcularTotales() {
+        clearTimeout(temporizadorCalculo);
+        temporizadorCalculo = setTimeout(calcularEnServidor, 250);
+    }
+
+    function calcularEnServidor() {
+        var $filas = $cuerpo.find('tr');
+
+        if (!$filas.length) {
+            mostrarTotales(0, 0, 0);
+            mostrarErrorCalculo('');
+            return;
+        }
+
+        var lineas = $filas.map(function () {
+            var $fila = $(this);
+            var descuentoId = $fila.find('.input-descuento').val();
+
+            return {
+                productoId: parseInt($fila.attr('data-producto-id'), 10),
+                cantidad: parseInt($fila.find('.input-cantidad').val(), 10) || 1,
+                descuentoId: descuentoId ? parseInt(descuentoId, 10) : null
+            };
+        }).get();
+
+        var esteCalculo = ++numeroCalculo;
+
+        $.ajax({
+            url: '/api/pedidos/calcular',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(lineas),
+            dataType: 'json'
+        })
+            .done(function (resultado) {
+                if (esteCalculo !== numeroCalculo) {
+                    return; // Llegó tarde: ya hay un cálculo más nuevo.
+                }
+
+                // Las líneas vienen en el mismo orden en que se enviaron.
+                resultado.lineas.forEach(function (linea, i) {
+                    var $fila = $filas.eq(i);
+
+                    $fila.find('.celda-impuesto').text(formatoMoneda(linea.impuesto));
+                    $fila.find('.celda-total').text(formatoMoneda(linea.total));
+                    $fila.toggleClass('table-warning', !linea.stockSuficiente);
+                });
+
+                mostrarTotales(resultado.subtotal, resultado.impuestos, resultado.total);
+                mostrarErrorCalculo('');
+            })
+            .fail(function (xhr) {
+                if (esteCalculo !== numeroCalculo) {
+                    return;
+                }
+
+                var mensaje = xhr.status === 401
+                    ? 'Su sesión expiró. Vuelva a iniciar sesión.'
+                    : (xhr.responseJSON && xhr.responseJSON.mensaje) ||
+                      'No se pudieron calcular los totales. Intente de nuevo.';
+
+                mostrarErrorCalculo(mensaje);
+            });
     }
 
     // Vuelve a numerar Lineas[0], Lineas[1]... después de quitar una fila,

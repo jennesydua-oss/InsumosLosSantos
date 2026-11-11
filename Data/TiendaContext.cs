@@ -21,6 +21,7 @@ public partial class TiendaContext : IdentityDbContext<Usuario, Rol, int>
     public virtual DbSet<Usuario> Usuarios { get; set; }
     public virtual DbSet<Pedido> Pedidos { get; set; }
     public virtual DbSet<DetallePedido> DetallePedidos { get; set; }
+    public virtual DbSet<MovimientoInventario> MovimientosInventario { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -263,6 +264,42 @@ public partial class TiendaContext : IdentityDbContext<Usuario, Rol, int>
                 .WithMany()
                 .HasForeignKey(d => d.Estado_Id)
                 .HasConstraintName("FK_Detalle_Pedido_Estado");
+        });
+
+        // MOVIMIENTO DE INVENTARIO (bitácora de cambios de stock)
+        modelBuilder.Entity<MovimientoInventario>(entity =>
+        {
+            entity.ToTable("Movimiento_Inventario", tabla =>
+            {
+                tabla.HasCheckConstraint("CK_Movimiento_Inventario_Cantidad", "[Cantidad] > 0");
+                tabla.HasCheckConstraint("CK_Movimiento_Inventario_Stock", "[Stock_Nuevo] >= 0");
+                tabla.HasCheckConstraint(
+                    "CK_Movimiento_Inventario_Tipo",
+                    "[Tipo] IN ('Entrada', 'Salida', 'Venta')");
+            });
+
+            entity.HasKey(e => e.Movimiento_Id);
+
+            entity.Property(e => e.Tipo).HasMaxLength(20);
+            entity.Property(e => e.Nota).HasMaxLength(200);
+            entity.Property(e => e.Fecha).HasColumnType("datetime2");
+
+            entity.HasIndex(e => new { e.Producto_Id, e.Fecha });
+
+            entity.HasOne(d => d.Producto)
+                .WithMany()
+                .HasForeignKey(d => d.Producto_Id)
+                .HasConstraintName("FK_Movimiento_Inventario_Productos");
+
+            entity.HasOne(d => d.Pedido)
+                .WithMany()
+                .HasForeignKey(d => d.Pedido_Id)
+                .HasConstraintName("FK_Movimiento_Inventario_Pedido");
+
+            entity.HasOne(d => d.Usuario)
+                .WithMany()
+                .HasForeignKey(d => d.Usuario_Id)
+                .HasConstraintName("FK_Movimiento_Inventario_Usuarios");
         });
 
         // EVITAR ELIMINACIONES EN CASCADA

@@ -112,41 +112,8 @@ public class ProductosController : Controller
         return View(viewModel);
     }
 
-    // ADMIN, VENTAS Y OPERACIONES.
-    // API en JSON usada por Pedidos/Create para buscar productos en vivo
-    // (autocompletado) mientras se arma un pedido, vía AJAX.
-    [HttpGet]
-    public async Task<IActionResult> Buscar(string? termino)
-    {
-        var query = _context.Productos
-            .Where(p => p.Estado_Id == 1);
-
-        if (!string.IsNullOrWhiteSpace(termino))
-        {
-            var valor = termino.Trim();
-
-            query = query.Where(p =>
-                p.Nombre.Contains(valor) ||
-                p.Codigo.Contains(valor));
-        }
-
-        var productos = await query
-            .OrderBy(p => p.Nombre)
-            .Take(10)
-            .Select(p => new
-            {
-                id = p.Producto_Id,
-                codigo = p.Codigo,
-                nombre = p.Nombre,
-                unidad = p.Unidad,
-                precio = p.Precio,
-                impuesto = p.Impuesto,
-                stock = p.Stock
-            })
-            .ToListAsync();
-
-        return Json(productos);
-    }
+    // La búsqueda en vivo para Pedidos ahora está en la API:
+    // GET /api/productos/buscar?q=...  (Controllers/Api/ProductosApiController.cs)
 
     // ADMIN, VENTAS Y OPERACIONES.
     public async Task<IActionResult> Details(int? id)

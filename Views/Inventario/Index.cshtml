@@ -1,0 +1,215 @@
+@model InventarioIndexViewModel
+@{
+    ViewData["Title"] = "Inventario";
+
+    var porRevisar = Model.TotalBajoMinimo + Model.TotalAgotados;
+
+    string ClaseFiltro(string filtro) =>
+        Model.Filtro == filtro ? "nav-link active" : "nav-link";
+
+    string TextoTipo(string tipo) => tipo switch
+    {
+        "Entrada" => "entraron",
+        "Salida" => "salieron",
+        _ => "salieron por venta"
+    };
+}
+
+<link rel="stylesheet" href="~/css/inventario.css" asp-append-version="true" />
+
+<div class="inventario">
+    <section class="inventario__lista">
+        <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+            <div>
+                <h1 class="h2 mb-1">Inventario</h1>
+                <p class="text-muted mb-0">
+                    Bodega principal en San Marcos.
+                    @if (porRevisar == 0)
+                    {
+                        <span>Todo el inventario está sobre el mínimo.</span>
+                    }
+                    else
+                    {
+                        <span>@porRevisar @(porRevisar == 1 ? "producto necesita" : "productos necesitan") revisión.</span>
+                    }
+                </p>
+            </div>
+        </div>
+
+        <form method="get" asp-action="Index" class="d-flex gap-2 mb-3">
+            <input type="hidden" name="filtro" value="@Model.Filtro" />
+            <input type="search"
+                   name="buscar"
+                   value="@Model.Buscar"
+                   class="form-control"
+                   placeholder="Buscá por nombre, código o ubicación"
+                   aria-label="Buscar en inventario" />
+            <button type="submit" class="btn btn-primary">Buscar</button>
+            @if (!string.IsNullOrWhiteSpace(Model.Buscar))
+            {
+                <a asp-action="Index" asp-route-filtro="@Model.Filtro" class="btn btn-link">Limpiar</a>
+            }
+        </form>
+
+        <ul class="nav nav-tabs mb-3">
+            <li class="nav-item">
+                <a class="@ClaseFiltro("todos")" asp-action="Index" asp-route-buscar="@Model.Buscar" asp-route-filtro="todos">Todos</a>
+            </li>
+            <li class="nav-item">
+                <a class="@ClaseFiltro("bajo")" asp-action="Index" asp-route-buscar="@Model.Buscar" asp-route-filtro="bajo">Bajo el mínimo (@Model.TotalBajoMinimo)</a>
+            </li>
+            <li class="nav-item">
+                <a class="@ClaseFiltro("agotado")" asp-action="Index" asp-route-buscar="@Model.Buscar" asp-route-filtro="agotado">Agotados (@Model.TotalAgotados)</a>
+            </li>
+        </ul>
+
+        <div class="table-card">
+            @if (!Model.Productos.Any())
+            {
+                <p class="text-muted text-center p-4 mb-0">No hay productos con estos filtros.</p>
+            }
+
+            @foreach (var producto in Model.Productos)
+            {
+                var seleccionado = producto.Producto_Id == Model.Formulario.Producto_Id;
+                var claseEstado = producto.Agotado ? "agotado" : producto.BajoMinimo ? "bajo" : "ok";
+
+                <a class="existencia @(seleccionado ? "existencia--seleccionada" : "")"
+                   asp-action="Index"
+                   asp-route-buscar="@Model.Buscar"
+                   asp-route-filtro="@Model.Filtro"
+                   asp-route-pagina="@Model.Paginacion.PaginaActual"
+                   asp-route-productoId="@producto.Producto_Id">
+                    <span class="existencia__datos">
+                        <span class="existencia__nombre">@producto.Nombre</span>
+                        <span class="existencia__detalle">
+                            @producto.Codigo@(string.IsNullOrWhiteSpace(producto.Ubicacion) ? "" : $", estante {producto.Ubicacion}")
+                        </span>
+                    </span>
+
+                    <span class="existencia__stock">
+                        <span class="existencia__cifra existencia__cifra--@claseEstado">
+                            @if (producto.Agotado)
+                            {
+                                <span>Agotado</span>
+                            }
+                            else
+                            {
+                                <span>@producto.Stock de mín. @producto.Stock_Minimo</span>
+                            }
+                        </span>
+                        <span class="barra-stock" role="img"
+                              aria-label="@producto.Stock unidades, mínimo @producto.Stock_Minimo">
+                            <span class="barra-stock__relleno barra-stock__relleno--@claseEstado"
+                                  style="width:@(producto.PorcentajeBarra)%"></span>
+                        </span>
+                    </span>
+                </a>
+            }
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
+            <small class="text-muted">
+                @Model.Paginacion.TotalRegistros @(Model.Paginacion.TotalRegistros == 1 ? "producto" : "productos")
+            </small>
+            <partial name="_Paginacion" model="Model.Paginacion" />
+        </div>
+    </section>
+
+    <aside class="inventario__panel">
+        <h2 class="h3 mb-1">Registrar movimiento</h2>
+        <p class="text-muted mb-3">Entradas de mercadería y salidas que no son ventas.</p>
+
+        <form asp-action="RegistrarMovimiento" method="post" id="formMovimiento" novalidate>
+            <input type="hidden" name="buscar" value="@Model.Buscar" />
+            <input type="hidden" name="filtro" value="@Model.Filtro" />
+            <input type="hidden" name="pagina" value="@Model.Paginacion.PaginaActual" />
+
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="Formulario.Tipo" class="form-label"></label>
+                <select asp-for="Formulario.Tipo" class="form-select" id="tipoMovimiento">
+                    <option value="Entrada">Entró mercadería (proveedor, devolución)</option>
+                    <option value="Salida">Salió mercadería (daño, vencimiento, pérdida)</option>
+                </select>
+                <span asp-validation-for="Formulario.Tipo" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Formulario.Producto_Id" class="form-label"></label>
+                <select asp-for="Formulario.Producto_Id" class="form-select" id="productoMovimiento">
+                    <option value="">-- Seleccione un producto --</option>
+                    @foreach (var p in Model.ProductosFormulario)
+                    {
+                        <option value="@p.Producto_Id"
+                                selected="@(p.Producto_Id == Model.Formulario.Producto_Id)"
+                                data-stock="@p.Stock"
+                                data-minimo="@p.Stock_Minimo"
+                                data-unidad="@p.Unidad.ToLower()">
+                            @p.Nombre (@p.Codigo)
+                        </option>
+                    }
+                </select>
+                <span asp-validation-for="Formulario.Producto_Id" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Formulario.Cantidad" class="form-label"></label>
+                <input asp-for="Formulario.Cantidad" class="form-control" id="cantidadMovimiento"
+                       type="number" min="1" max="100000" inputmode="numeric" />
+                <span asp-validation-for="Formulario.Cantidad" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Formulario.Nota" class="form-label"></label>
+                <input asp-for="Formulario.Nota" class="form-control"
+                       placeholder="Ej.: Factura 0451 de Agroquímicos del Valle" />
+                <span asp-validation-for="Formulario.Nota" class="text-danger small"></span>
+            </div>
+
+            @* Vista previa del stock resultante (la calcula inventario.js). *@
+            <div id="vistaPrevia" class="vista-previa" style="display:none;" aria-live="polite"></div>
+
+            <div class="d-flex align-items-center gap-2 mt-3">
+                <button type="submit" class="btn btn-primary flex-grow-1">Guardar movimiento</button>
+                <a asp-action="Index" asp-route-buscar="@Model.Buscar" asp-route-filtro="@Model.Filtro"
+                   class="btn btn-link">Cancelar</a>
+            </div>
+        </form>
+
+        <h3 class="h5 mt-4 mb-2">Últimos movimientos</h3>
+        @if (!Model.UltimosMovimientos.Any())
+        {
+            <p class="text-muted small mb-0">Todavía no hay movimientos registrados.</p>
+        }
+        else
+        {
+            <ul class="movimientos">
+                @foreach (var m in Model.UltimosMovimientos)
+                {
+                    <li class="movimientos__item">
+                        <span class="movimientos__marca movimientos__marca--@m.Tipo.ToLower()"></span>
+                        <span>
+                            <strong>@m.Fecha.ToString("dd/MM HH:mm")</strong>:
+                            @TextoTipo(m.Tipo) @m.Cantidad de @m.Producto
+                            (@m.Stock_Anterior → @m.Stock_Nuevo)
+                            @if (m.Pedido_Id.HasValue)
+                            {
+                                <a asp-controller="Pedidos" asp-action="Details" asp-route-id="@m.Pedido_Id">pedido #@m.Pedido_Id</a>
+                            }
+                            <span class="movimientos__quien">
+                                @m.Usuario@(string.IsNullOrWhiteSpace(m.Nota) || m.Pedido_Id.HasValue ? "" : $" · {m.Nota}")
+                            </span>
+                        </span>
+                    </li>
+                }
+            </ul>
+        }
+    </aside>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/inventario.js" asp-append-version="true"></script>
+}

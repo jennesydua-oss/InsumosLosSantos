@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using TiendaMVC.Data;
 using TiendaMVC.Models;
+using TiendaMVC.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -48,7 +49,36 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.Cookie.Name = "AgroSantos.Identity";
     options.ExpireTimeSpan = TimeSpan.FromHours(8);
     options.SlidingExpiration = true;
+
+    // Para la API (/api/...) no se redirige al login: se responde 401 o 403,
+    // que es lo que espera una llamada AJAX.
+    options.Events.OnRedirectToLogin = contexto =>
+    {
+        if (contexto.Request.Path.StartsWithSegments("/api"))
+        {
+            contexto.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return Task.CompletedTask;
+        }
+
+        contexto.Response.Redirect(contexto.RedirectUri);
+        return Task.CompletedTask;
+    };
+
+    options.Events.OnRedirectToAccessDenied = contexto =>
+    {
+        if (contexto.Request.Path.StartsWithSegments("/api"))
+        {
+            contexto.Response.StatusCode = StatusCodes.Status403Forbidden;
+            return Task.CompletedTask;
+        }
+
+        contexto.Response.Redirect(contexto.RedirectUri);
+        return Task.CompletedTask;
+    };
 });
+
+// Servicio con la regla de cálculo de totales (lo usan la API y PedidosController).
+builder.Services.AddScoped<ICalculadoraPedidos, CalculadoraPedidos>();
 
 var app = builder.Build();
 // Crear los usuarios y asignar sus roles.
