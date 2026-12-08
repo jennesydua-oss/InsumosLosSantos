@@ -1,5 +1,6 @@
 
 using System.Globalization;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using TiendaMVC.Data;
@@ -8,6 +9,15 @@ using TiendaMVC.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Soporte seguro para proxy inverso de Render (HTTPS / X-Forwarded-*).
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+    options.ForwardLimit = 1;
+});
+
 // Cultura fija (punto decimal).
 var cultura = new CultureInfo("en-US");
 CultureInfo.DefaultThreadCurrentCulture = cultura;
@@ -15,11 +25,16 @@ CultureInfo.DefaultThreadCurrentUICulture = cultura;
 
 builder.Services.AddControllersWithViews();
 
-// Conexión a SQL Server.
+// Compatibilidad de DateTime con PostgreSQL (Npgsql).
+AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+
+// Conexión a PostgreSQL (Supabase / Render).
+// Lee desde ConnectionStrings:DefaultConnection o la variable de entorno DATABASE_URL / ConnectionStrings__DefaultConnection.
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? builder.Configuration["DATABASE_URL"];
+
 builder.Services.AddDbContext<TiendaContext>(options =>
-    options.UseSqlServer(
-        builder.Configuration.GetConnectionString("DefaultConnection")
-    )
+    options.UseNpgsql(connectionString)
 );
 // Configuración de ASP.NET Core Identity.
 builder.Services.AddIdentity<Usuario, Rol>(options =>
@@ -47,6 +62,9 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Account/AccessDenied";
 
     options.Cookie.Name = "AgroSantos.Identity";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
     options.ExpireTimeSpan = TimeSpan.FromHours(8);
     options.SlidingExpiration = true;
 
@@ -81,7 +99,11 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddScoped<ICalculadoraPedidos, CalculadoraPedidos>();
 
 var app = builder.Build();
-// Crear los usuarios y asignar sus roles.
+
+// Aplicar encabezados reenviados antes de cualquier otro middleware.
+app.UseForwardedHeaders();
+
+// Crear los usuarios y asignar sus roles si no existen.
 await IdentitySeeder.SeedAsync(app.Services);
 
 // ---------- Manejo de errores ----------

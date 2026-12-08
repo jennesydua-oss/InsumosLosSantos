@@ -272,18 +272,17 @@ public partial class TiendaContext : IdentityDbContext<Usuario, Rol, int>
         {
             entity.ToTable("Movimiento_Inventario", tabla =>
             {
-                tabla.HasCheckConstraint("CK_Movimiento_Inventario_Cantidad", "[Cantidad] > 0");
-                tabla.HasCheckConstraint("CK_Movimiento_Inventario_Stock", "[Stock_Nuevo] >= 0");
+                tabla.HasCheckConstraint("CK_Movimiento_Inventario_Cantidad", "\"Cantidad\" > 0");
+                tabla.HasCheckConstraint("CK_Movimiento_Inventario_Stock", "\"Stock_Nuevo\" >= 0");
                 tabla.HasCheckConstraint(
                     "CK_Movimiento_Inventario_Tipo",
-                    "[Tipo] IN ('Entrada', 'Salida', 'Venta')");
+                    "\"Tipo\" IN ('Entrada', 'Salida', 'Venta')");
             });
 
             entity.HasKey(e => e.Movimiento_Id);
 
             entity.Property(e => e.Tipo).HasMaxLength(20);
             entity.Property(e => e.Nota).HasMaxLength(200);
-            entity.Property(e => e.Fecha).HasColumnType("datetime2");
 
             entity.HasIndex(e => new { e.Producto_Id, e.Fecha });
 

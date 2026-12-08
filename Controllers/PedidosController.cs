@@ -203,7 +203,7 @@ public class PedidosController : Controller
                     }
                 }
 
-                // Calcular los importes con los valores reales de SQL Server,
+                // Calcular los importes con los valores reales de la base de datos,
                 // usando la misma regla que la API de cálculo en vivo.
                 decimal precioUnitario = producto.Precio;
                 decimal porcentajeImpuesto = producto.Impuesto;
