@@ -105,6 +105,9 @@ app.UseForwardedHeaders();
 // Crear los usuarios y asignar sus roles si no existen.
 await IdentitySeeder.SeedAsync(app.Services);
 
+// Cargar productos y clientes de prueba si la base está vacía.
+await DatosDemoSeeder.SeedAsync(app.Services);
+
 // Configuración de errores (página 500).
 app.UseExceptionHandler("/Home/Error");
 

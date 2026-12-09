@@ -10,6 +10,9 @@ public class LineaCalculoRequest
 
     // Id del descuento (null si no tiene).
     public int? DescuentoId { get; set; }
+
+    // Descuento de monto fijo en colones (null si no tiene).
+    public decimal? DescuentoFijo { get; set; }
 }
 
 public class LineaCalculoResponse
@@ -23,6 +26,8 @@ public class LineaCalculoResponse
     public decimal PorcentajeImpuesto { get; set; }
 
     public decimal PorcentajeDescuento { get; set; }
+
+    public decimal DescuentoFijo { get; set; }
 
     public decimal Descuento { get; set; }
 

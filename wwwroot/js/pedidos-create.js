@@ -122,11 +122,18 @@ $(function () {
             )
         );
 
+        // Descuento: porcentaje de la lista o un monto fijo en colones.
         $fila.append(
             $('<td></td>').append(
                 $('<select class="form-select form-select-sm input-descuento">')
                     .attr('name', 'Lineas[' + indice + '].Descuento_Id')
-                    .html(opcionesDescuento())
+                    .html(opcionesDescuento()),
+                $('<input type="number" class="form-control form-control-sm mt-1 input-fijo">')
+                    .attr('name', 'Lineas[' + indice + '].Descuento_Fijo')
+                    .attr('step', 1)
+                    .attr('placeholder', 'Monto en ₡')
+                    .prop('disabled', true)
+                    .hide()
             )
         );
 
@@ -146,8 +153,27 @@ $(function () {
     }
 
     // Recalcula cuando cambia la cantidad o el descuento de una línea.
-    $cuerpo.on('input change', '.input-cantidad, .input-descuento', function () {
+    $cuerpo.on('input change', '.input-cantidad, .input-descuento, .input-fijo', function () {
         var $fila = $(this).closest('tr');
+
+        // Mostrar el campo del monto solo si eligió "Monto fijo".
+        if ($(this).hasClass('input-descuento')) {
+            var esFijo = $(this).find('option:selected').data('tipo') === 'fijo';
+            var $fijo = $fila.find('.input-fijo');
+
+            $fijo.prop('disabled', !esFijo).toggle(esFijo);
+
+            if (esFijo) {
+                $fijo.focus();
+            } else {
+                $fijo.val('');
+            }
+        }
+
+        // El monto fijo no puede ser negativo.
+        if ($(this).hasClass('input-fijo') && parseFloat($(this).val()) < 0) {
+            $(this).val(0);
+        }
 
         // No permitir pedir más de lo que hay en bodega.
         if ($(this).hasClass('input-cantidad')) {
@@ -201,11 +227,14 @@ $(function () {
         var lineas = $filas.map(function () {
             var $fila = $(this);
             var descuentoId = $fila.find('.input-descuento').val();
+            var $fijo = $fila.find('.input-fijo');
+            var descuentoFijo = $fijo.prop('disabled') ? null : (parseFloat($fijo.val()) || 0);
 
             return {
                 productoId: parseInt($fila.attr('data-producto-id'), 10),
                 cantidad: parseInt($fila.find('.input-cantidad').val(), 10) || 1,
-                descuentoId: descuentoId ? parseInt(descuentoId, 10) : null
+                descuentoId: descuentoId ? parseInt(descuentoId, 10) : null,
+                descuentoFijo: descuentoFijo
             };
         }).get();
 

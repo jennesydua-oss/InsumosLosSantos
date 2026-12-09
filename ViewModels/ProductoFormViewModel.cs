@@ -10,6 +10,9 @@ public class ProductoFormViewModel
     // Foto nueva seleccionada en el formulario (JPG o PNG).
     public IFormFile? ImagenArchivo { get; set; }
 
+    // Marcado cuando el usuario quiere quitar la foto actual (solo al editar).
+    public bool QuitarImagen { get; set; }
+
     public List<SelectListItem> Categorias { get; set; } = [];
 
     public List<SelectListItem> Estados { get; set; } = [];

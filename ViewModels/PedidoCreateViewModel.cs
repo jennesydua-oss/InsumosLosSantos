@@ -22,4 +22,8 @@ public class PedidoLineaCreateViewModel
     public int Cantidad { get; set; } = 1;
 
     public int? Descuento_Id { get; set; }
+
+    // Descuento de monto fijo en colones (opcional).
+    [Range(0, 100000000, ErrorMessage = "El descuento fijo no puede ser negativo.")]
+    public decimal? Descuento_Fijo { get; set; }
 }

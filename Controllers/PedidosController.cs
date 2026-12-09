@@ -212,7 +212,8 @@ public class PedidosController : Controller
                     precioUnitario,
                     porcentajeImpuesto,
                     linea.Cantidad,
-                    descuento?.Porcentaje ?? 0);
+                    descuento?.Porcentaje ?? 0,
+                    linea.Descuento_Fijo ?? 0);
 
                 decimal totalLinea = importes.Total;
 
@@ -288,6 +289,16 @@ public class PedidosController : Controller
             return RedirectToAction(
                 nameof(Details),
                 new { id = pedido.Pedido_Id });
+        }
+        catch (ArgumentException ex)
+        {
+            // Un dato del pedido no es válido (por ejemplo, un descuento muy alto).
+            await transaction.RollbackAsync();
+
+            ModelState.AddModelError("", ex.Message);
+
+            await CargarListasAsync(model);
+            return View(model);
         }
         catch (Exception ex)
         {

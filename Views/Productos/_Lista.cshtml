@@ -26,7 +26,7 @@
             @if (!string.IsNullOrWhiteSpace(item.Imagen))
             {
                 <span class="fila-producto__foto">
-                    <img src="@item.Imagen" alt="" loading="lazy" />
+                    <img src="@Url.UrlFoto(item)" alt="" loading="lazy" />
                 </span>
             }
             <span class="fila-producto__datos">

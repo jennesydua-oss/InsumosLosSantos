@@ -529,3 +529,43 @@
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+/* Basurero para eliminar la foto al editar */
+.subir-foto-caja {
+    position: relative;
+}
+
+.subir-foto--con-basurero {
+    padding-right: 64px;
+}
+
+.subir-foto__basurero {
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    height: 38px;
+    padding: 0 10px;
+    border: 1px solid var(--borde-fuerte);
+    border-radius: 10px;
+    background: var(--superficie-tarjeta);
+    color: var(--marca-vino);
+    font-size: 13px;
+    font-weight: 600;
+    transform: translateY(-50%);
+    cursor: pointer;
+}
+
+.subir-foto__basurero:hover {
+    border-color: var(--marca-vino);
+    background: var(--marca-vino);
+    color: #fff;
+}
+
+.subir-foto__basurero--deshacer {
+    color: var(--marca-bosque);
+}

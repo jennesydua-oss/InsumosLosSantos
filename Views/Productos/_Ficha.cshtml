@@ -9,7 +9,7 @@
     @if (!string.IsNullOrWhiteSpace(Model.Imagen))
     {
         <div class="ficha__foto">
-            <img src="@Model.Imagen" alt="@Model.Nombre" />
+            <img src="@Url.UrlFoto(Model)" alt="@Model.Nombre" />
         </div>
     }
 

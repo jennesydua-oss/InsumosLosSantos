@@ -1,11 +1,16 @@
 @model ProductoFormViewModel
 @{
-    var imagenActual = Model.Producto?.Imagen;
+    var imagenActual = Model.Producto is null ? null : Url.UrlFoto(Model.Producto);
+    // Al crear, la foto es obligatoria.
+    var fotoObligatoria = (Model.Producto?.Producto_Id ?? 0) == 0;
+    // Al editar un producto con foto se muestra el basurero.
+    var puedeEliminarFoto = !fotoObligatoria && !string.IsNullOrWhiteSpace(imagenActual);
 }
 
 <div asp-validation-summary="ModelOnly" class="alert alert-danger aviso"></div>
 
-<label class="subir-foto" for="ImagenArchivo">
+<div class="subir-foto-caja">
+<label class="subir-foto @(puedeEliminarFoto ? "subir-foto--con-basurero" : "")" for="ImagenArchivo">
     <span class="subir-foto__vista" id="vistaFoto">
         @if (!string.IsNullOrWhiteSpace(imagenActual))
         {
@@ -26,8 +31,30 @@
         </span>
         <span class="subir-foto__ayuda">Tocá para buscarla, JPG o PNG</span>
     </span>
-    <input asp-for="ImagenArchivo" type="file" accept=".jpg,.jpeg,.png" class="subir-foto__campo" />
+    @if (fotoObligatoria)
+    {
+        <input asp-for="ImagenArchivo" type="file" accept=".jpg,.jpeg,.png" class="subir-foto__campo"
+               data-val="true" data-val-required="Subí una foto del producto." />
+    }
+    else
+    {
+        <input asp-for="ImagenArchivo" type="file" accept=".jpg,.jpeg,.png" class="subir-foto__campo" />
+    }
 </label>
+
+@if (puedeEliminarFoto)
+{
+    @* Botón del basurero para eliminar la foto actual *@
+    <input type="hidden" asp-for="QuitarImagen" value="false" />
+    <button type="button" class="subir-foto__basurero" id="btnEliminarFoto"
+            title="Eliminar foto" aria-label="Eliminar foto">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"
+                  stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+    </button>
+}
+</div>
 <span asp-validation-for="ImagenArchivo" class="text-danger small d-block mt-1"></span>
 
 <div class="campos">
@@ -96,17 +123,58 @@
         var campo = document.getElementById('ImagenArchivo');
         if (!campo) return;
 
+        var vista = document.getElementById('vistaFoto');
+        var titulo = document.getElementById('tituloFoto');
+        var quitar = document.getElementById('QuitarImagen');
+        var basurero = document.getElementById('btnEliminarFoto');
+        var vistaOriginal = vista.innerHTML;
+        var tituloOriginal = titulo.textContent;
+        var iconoBasurero = basurero ? basurero.innerHTML : '';
+        var iconoVacio = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+            '<rect x="3" y="4" width="18" height="16" rx="3" stroke="#1F3A2B" stroke-width="1.8" />' +
+            '<circle cx="9" cy="10" r="2" stroke="#1F3A2B" stroke-width="1.8" />' +
+            '<path d="M21 16L16 11L7 20" stroke="#1F3A2B" stroke-width="1.8" stroke-linejoin="round" /></svg>';
+
+        function marcarEliminada(eliminar) {
+            if (!quitar) return;
+
+            quitar.value = eliminar ? 'true' : 'false';
+            basurero.classList.toggle('subir-foto__basurero--deshacer', eliminar);
+
+            if (eliminar) {
+                campo.value = '';
+                vista.innerHTML = iconoVacio;
+                titulo.textContent = 'La foto se eliminará al guardar';
+                basurero.innerHTML = 'Deshacer';
+                basurero.title = 'Deshacer';
+            } else {
+                vista.innerHTML = vistaOriginal;
+                titulo.textContent = tituloOriginal;
+                basurero.innerHTML = iconoBasurero;
+                basurero.title = 'Eliminar foto';
+            }
+        }
+
         campo.addEventListener('change', function () {
             var archivo = campo.files && campo.files[0];
             if (!archivo) return;
 
-            var vista = document.getElementById('vistaFoto');
+            // Si eligió una foto nueva, ya no se elimina.
+            marcarEliminada(false);
+
             var img = document.createElement('img');
             img.alt = '';
             img.src = URL.createObjectURL(archivo);
             vista.innerHTML = '';
             vista.appendChild(img);
-            document.getElementById('tituloFoto').textContent = archivo.name;
+            titulo.textContent = archivo.name;
         });
+
+        // Basurero: eliminar la foto (o deshacer).
+        if (basurero) {
+            basurero.addEventListener('click', function () {
+                marcarEliminada(quitar.value !== 'true');
+            });
+        }
     });
 </script>

@@ -70,8 +70,26 @@
                                 <td>@detalle.Producto?.Nombre</td>
                                 <td>@detalle.Precio_Unidad.ToString("N2")</td>
                                 <td>@detalle.Cantidad</td>
+                                @{
+                                    // Ahorro total de la línea: precio sin descuento menos el subtotal guardado.
+                                    var bruto = detalle.Precio_Unidad * detalle.Cantidad;
+                                    var subtotalLinea = detalle.Total / (1 + detalle.Porcentaje_Impuesto / 100m);
+                                    var porcentaje = detalle.Descuento?.Porcentaje ?? 0;
+                                    var montoFijo = Math.Round(bruto - subtotalLinea - bruto * porcentaje / 100m, 0);
+                                }
                                 <td>
-                                    @(detalle.Descuento?.Nombre ?? "Sin descuento")
+                                    @if (porcentaje > 0)
+                                    {
+                                        <div>@detalle.Descuento!.Nombre (@porcentaje.ToString("N0")%)</div>
+                                    }
+                                    @if (montoFijo >= 1)
+                                    {
+                                        <div>Monto fijo @Formato.Colones(montoFijo)</div>
+                                    }
+                                    @if (porcentaje == 0 && montoFijo < 1)
+                                    {
+                                        <span>Sin descuento</span>
+                                    }
                                 </td>
                                 <td>@detalle.Porcentaje_Impuesto.ToString("N2")%</td>
                                 <td class="fw-bold">@detalle.Total.ToString("N2")</td>

@@ -177,6 +177,14 @@ public class ProductosController : Controller
                 "Ya existe un producto con ese código.");
         }
 
+        // La foto es obligatoria al crear.
+        if (viewModel.ImagenArchivo is null || viewModel.ImagenArchivo.Length == 0)
+        {
+            ModelState.AddModelError(
+                "ImagenArchivo",
+                "Subí una foto del producto.");
+        }
+
         ValidarImagen(viewModel.ImagenArchivo);
 
         if (!ModelState.IsValid)
@@ -276,6 +284,11 @@ public class ProductosController : Controller
         {
             productoDb.Imagen =
                 await GuardarImagenAsync(viewModel.ImagenArchivo);
+        }
+        else if (viewModel.QuitarImagen)
+        {
+            // Quitar la foto actual.
+            productoDb.Imagen = null;
         }
 
         await _context.SaveChangesAsync();
@@ -459,26 +472,41 @@ public class ProductosController : Controller
         }
     }
 
-    // Guarda la foto en wwwroot/img/productos.
+    // Guarda la foto dentro de la base de datos (como texto base64).
+    // Así se ve en todas las compus y en Render, aunque se actualice la app.
     private async Task<string> GuardarImagenAsync(IFormFile archivo)
     {
-        var carpeta = Path.Combine(
-            _env.WebRootPath,
-            "img",
-            "productos");
+        var extension = Path.GetExtension(archivo.FileName).ToLowerInvariant();
+        var tipo = extension == ".png" ? "image/png" : "image/jpeg";
 
-        Directory.CreateDirectory(carpeta);
+        using var memoria = new MemoryStream();
+        await archivo.CopyToAsync(memoria);
 
-        var nombre = Guid.NewGuid().ToString("N") +
-            Path.GetExtension(archivo.FileName).ToLowerInvariant();
+        return $"data:{tipo};base64,{Convert.ToBase64String(memoria.ToArray())}";
+    }
 
-        var ruta = Path.Combine(carpeta, nombre);
+    // Devuelve la foto del producto guardada en la base de datos.
+    [HttpGet]
+    public async Task<IActionResult> Foto(int id)
+    {
+        var imagen = await _context.Productos
+            .Where(p => p.Producto_Id == id)
+            .Select(p => p.Imagen)
+            .FirstOrDefaultAsync();
 
-        using var stream = new FileStream(ruta, FileMode.Create);
+        if (string.IsNullOrWhiteSpace(imagen) || !imagen.StartsWith("data:"))
+        {
+            return NotFound();
+        }
 
-        await archivo.CopyToAsync(stream);
+        // Formato: data:image/png;base64,XXXX
+        var coma = imagen.IndexOf(',');
+        var tipo = imagen[5..imagen.IndexOf(';')];
+        var bytes = Convert.FromBase64String(imagen[(coma + 1)..]);
 
-        return "/img/productos/" + nombre;
+        Response.Headers.CacheControl = "private, max-age=86400";
+
+        return File(bytes, tipo);
     }
 
     private async Task<ProductoFormViewModel> BuildViewModelAsync(

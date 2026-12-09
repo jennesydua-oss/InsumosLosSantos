@@ -16,7 +16,8 @@ public interface ICalculadoraPedidos
         decimal precioUnitario,
         decimal porcentajeImpuesto,
         int cantidad,
-        decimal porcentajeDescuento);
+        decimal porcentajeDescuento,
+        decimal descuentoFijo = 0);
 
     Task<CalculoPedidoResponse> CalcularAsync(IReadOnlyList<LineaCalculoRequest> lineas);
 }
@@ -30,17 +31,29 @@ public class CalculadoraPedidos : ICalculadoraPedidos
         _context = context;
     }
 
-    // subtotal = precio * cantidad - descuento
+    // subtotal = precio * cantidad - descuento (porcentaje + monto fijo)
     // impuesto = subtotal * IVA
     public ImportesLinea CalcularLinea(
         decimal precioUnitario,
         decimal porcentajeImpuesto,
         int cantidad,
-        decimal porcentajeDescuento)
+        decimal porcentajeDescuento,
+        decimal descuentoFijo = 0)
     {
+        if (descuentoFijo < 0)
+        {
+            throw new ArgumentException("El descuento fijo no puede ser negativo.");
+        }
+
         decimal importeBruto = precioUnitario * cantidad;
 
-        decimal importeDescuento = importeBruto * (porcentajeDescuento / 100m);
+        decimal importeDescuento = importeBruto * (porcentajeDescuento / 100m) + descuentoFijo;
+
+        // El descuento no puede dejar la línea en negativo.
+        if (importeDescuento > importeBruto)
+        {
+            throw new ArgumentException("El descuento fijo no puede ser mayor que el valor de la línea.");
+        }
 
         decimal subtotal = Math.Round(
             importeBruto - importeDescuento,
@@ -105,7 +118,8 @@ public class CalculadoraPedidos : ICalculadoraPedidos
                 producto.Precio,
                 producto.Impuesto,
                 linea.Cantidad,
-                porcentajeDescuento);
+                porcentajeDescuento,
+                linea.DescuentoFijo ?? 0);
 
             resultado.Lineas.Add(new LineaCalculoResponse
             {
@@ -114,6 +128,7 @@ public class CalculadoraPedidos : ICalculadoraPedidos
                 PrecioUnitario = producto.Precio,
                 PorcentajeImpuesto = producto.Impuesto,
                 PorcentajeDescuento = porcentajeDescuento,
+                DescuentoFijo = linea.DescuentoFijo ?? 0,
                 Descuento = importes.Descuento,
                 Subtotal = importes.Subtotal,
                 Impuesto = importes.Impuesto,
