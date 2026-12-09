@@ -4,19 +4,12 @@ using TiendaMVC.ViewModels.Api;
 
 namespace TiendaMVC.Services;
 
-/// <summary>Importes de una línea ya redondeados.</summary>
 public record ImportesLinea(
     decimal Descuento,
     decimal Subtotal,
     decimal Impuesto,
     decimal Total);
 
-/// <summary>
-/// Cálculo de totales de un pedido (subtotal, impuestos y total).
-/// Lo usan la API de cálculo en vivo y PedidosController al guardar,
-/// así el total que ve el usuario es el mismo que se persiste.
-/// (Principio de responsabilidad única: la regla de cálculo vive en un solo lugar.)
-/// </summary>
 public interface ICalculadoraPedidos
 {
     ImportesLinea CalcularLinea(
@@ -37,11 +30,8 @@ public class CalculadoraPedidos : ICalculadoraPedidos
         _context = context;
     }
 
-    // Regla de negocio:
-    //   bruto     = precio * cantidad
-    //   subtotal  = bruto - (bruto * %descuento)   (el descuento va antes del IVA)
-    //   impuesto  = subtotal * %IVA
-    //   total     = subtotal + impuesto
+    // subtotal = precio * cantidad - descuento
+    // impuesto = subtotal * IVA
     public ImportesLinea CalcularLinea(
         decimal precioUnitario,
         decimal porcentajeImpuesto,
@@ -69,9 +59,7 @@ public class CalculadoraPedidos : ICalculadoraPedidos
             subtotal + impuesto);
     }
 
-    // Calcula todas las líneas usando precios, impuestos y descuentos de la base
-    // (nunca los valores que manda el navegador). Lanza ArgumentException si
-    // algún producto o descuento no existe o está archivado.
+    // Calcula el pedido con los precios de la base de datos.
     public async Task<CalculoPedidoResponse> CalcularAsync(IReadOnlyList<LineaCalculoRequest> lineas)
     {
         var idsProductos = lineas.Select(l => l.ProductoId).Distinct().ToList();

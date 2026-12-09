@@ -1,10 +1,6 @@
-/* =====================================================================
-   AgroSantos - tema visual basado en el Figma "Agro Insumos v2".
-   Solo presentación: sobrescribe estilos de Bootstrap 5.3 para que
-   las vistas existentes tomen los colores y formas del diseño.
-   ===================================================================== */
+/* Estilos generales de AgroSantos */
 
-/* ---------- Tokens del diseño (variables de Figma) ---------- */
+/* Colores y variables */
 :root {
     --marca-bosque: #1f3a2b;
     --marca-crema: #f8f6ef;
@@ -31,7 +27,7 @@
     --radio-campo: 14px;
     --radio-pildora: 999px;
 
-    /* Variables de Bootstrap para que sus componentes usen la paleta. */
+    /* Colores de Bootstrap */
     --bs-body-font-family: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --bs-body-color: var(--texto-principal);
     --bs-body-bg: var(--superficie-fondo);
@@ -50,7 +46,7 @@
     --bs-focus-ring-color: rgba(31, 58, 43, 0.25);
 }
 
-/* ---------- Base ---------- */
+/* Base */
 html {
     font-size: 15px;
 }
@@ -94,7 +90,7 @@ h1, h2, h3, h4, h5, h6,
     color: var(--estado-atencion) !important;
 }
 
-/* ---------- Barra superior ---------- */
+/* Barra superior */
 .barra-superior {
     background: var(--marca-bosque);
     padding: 0;
@@ -160,7 +156,7 @@ h1, h2, h3, h4, h5, h6,
     font-weight: 700;
 }
 
-/* Subrayado crema de la opción activa (borde inferior de la barra). */
+/* Subrayado de la opción activa */
 .barra-superior .nav-link.active::after {
     content: "";
     position: absolute;
@@ -224,7 +220,7 @@ h1, h2, h3, h4, h5, h6,
     background: rgba(255, 255, 255, 0.1);
 }
 
-/* Menú desplegado en pantallas pequeñas. */
+/* Menú en celular */
 @media (max-width: 991.98px) {
     .barra-superior .navbar-collapse {
         padding-bottom: 14px;
@@ -246,7 +242,7 @@ h1, h2, h3, h4, h5, h6,
     }
 }
 
-/* ---------- Contenido y línea de estado ---------- */
+/* Contenido y línea de estado */
 .contenido {
     flex: 1 0 auto;
     width: 100%;
@@ -320,7 +316,7 @@ h1, h2, h3, h4, h5, h6,
     }
 }
 
-/* ---------- Botones (forma de píldora) ---------- */
+/* Botones */
 .btn {
     --bs-btn-font-weight: 600;
     --bs-btn-padding-x: 22px;
@@ -408,7 +404,7 @@ h1, h2, h3, h4, h5, h6,
     text-decoration: none;
 }
 
-/* ---------- Tarjetas ---------- */
+/* Tarjetas */
 .card,
 .form-card,
 .table-card,
@@ -425,12 +421,9 @@ h1, h2, h3, h4, h5, h6,
     --bs-card-border-radius: var(--radio-tarjeta);
     --bs-card-inner-border-radius: calc(var(--radio-tarjeta) - 1px);
     --bs-card-cap-bg: transparent;
-    /* Sin overflow: hidden, para no recortar listas desplegables
-       (por ejemplo el autosuggest de productos en Nuevo pedido). */
 }
 
-/* La tarjeta donde el usuario está escribiendo queda por encima de las
-   siguientes, así su lista desplegable no queda tapada. */
+/* Para que la lista del buscador no quede tapada */
 .card:focus-within {
     z-index: 5;
 }
@@ -473,7 +466,7 @@ h1, h2, h3, h4, h5, h6,
     box-shadow: none !important;
 }
 
-/* ---------- Tablas (filas como la lista de productos del Figma) ---------- */
+/* Tablas */
 .table {
     --bs-table-bg: var(--superficie-tarjeta);
     --bs-table-color: var(--texto-principal);
@@ -505,7 +498,7 @@ h1, h2, h3, h4, h5, h6,
     border-bottom: 0;
 }
 
-/* ---------- Formularios ---------- */
+/* Formularios */
 .form-label {
     color: var(--texto-principal);
     font-weight: 600;
@@ -573,7 +566,7 @@ h1, h2, h3, h4, h5, h6,
     margin-bottom: 0;
 }
 
-/* ---------- Paginación ---------- */
+/* Paginación */
 .pagination {
     --bs-pagination-bg: transparent;
     --bs-pagination-border-width: 0;
@@ -596,7 +589,7 @@ h1, h2, h3, h4, h5, h6,
     font-weight: 600;
 }
 
-/* "Anterior" y "Siguiente" como botones de texto. */
+/* Anterior y Siguiente */
 .page-item:first-child .page-link,
 .page-item:last-child .page-link {
     color: var(--marca-bosque);
@@ -609,7 +602,7 @@ h1, h2, h3, h4, h5, h6,
     opacity: 0.4;
 }
 
-/* ---------- Avisos (como el toast del Figma) ---------- */
+/* Avisos */
 .alert {
     --bs-alert-border-radius: 14px;
     border: 0;
@@ -660,7 +653,7 @@ h1, h2, h3, h4, h5, h6,
     font-size: 13px;
 }
 
-/* ---------- Páginas de error (404 / 500), pantalla A22 del Figma ---------- */
+/* Páginas de error 404 y 500 */
 .pagina-error {
     display: flex;
     align-items: center;
@@ -734,7 +727,7 @@ h1, h2, h3, h4, h5, h6,
     }
 }
 
-/* ---------- Pestañas y etiquetas ---------- */
+/* Pestañas y etiquetas */
 .nav-tabs {
     --bs-nav-tabs-border-width: 0;
     gap: 22px;

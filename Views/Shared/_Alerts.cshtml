@@ -1,5 +1,4 @@
-@* Mensajes que llegan por TempData desde los controladores (exito o error).
-   "Mensaje" es la clave que usa PedidosController al registrar un pedido. *@
+@* Mensajes que llegan por TempData desde los controladores (exito o error). *@
 @{
     var exito = TempData["SuccessMessage"] as string ?? TempData["Mensaje"] as string;
     var error = TempData["ErrorMessage"] as string;

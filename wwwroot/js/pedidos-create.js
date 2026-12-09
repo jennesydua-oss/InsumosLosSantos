@@ -15,8 +15,7 @@ $(function () {
         return (Math.round(valor * 100) / 100).toFixed(2);
     }
 
-    // Opciones del <select> de descuento para una línea nueva. Se copian de la
-    // plantilla oculta #plantillaDescuentos que arma el servidor en la vista.
+    // Opciones de descuento (se copian de la plantilla de la vista).
     function opcionesDescuento() {
         return $('#plantillaDescuentos').html();
     }
@@ -172,9 +171,7 @@ $(function () {
         actualizarVisibilidad();
     });
 
-    // --- Cálculo de totales en vivo (API POST /api/pedidos/calcular) ----
-    // El navegador solo manda producto, cantidad y descuento elegido; el
-    // servidor responde los importes usando los precios reales de la base.
+    // --- Cálculo de totales con la API ------------------------------
 
     function mostrarTotales(subtotal, impuestos, total) {
         $('#totalSubtotal').text(formatoMoneda(subtotal));
@@ -186,8 +183,7 @@ $(function () {
         $('#errorCalculo').text(mensaje).toggle(!!mensaje);
     }
 
-    // Espera un momento después del último cambio para no llamar a la API en
-    // cada tecla.
+    // Espera un momento para no llamar a la API en cada tecla.
     function recalcularTotales() {
         clearTimeout(temporizadorCalculo);
         temporizadorCalculo = setTimeout(calcularEnServidor, 250);

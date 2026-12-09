@@ -1,5 +1,4 @@
-// Inventario: vista previa de cómo queda el stock antes de guardar el movimiento.
-// Solo es una ayuda visual; la validación real (stock nunca negativo) la hace el servidor.
+// Vista previa del stock en Inventario.
 $(function () {
     var $tipo = $('#tipoMovimiento');
     var $producto = $('#productoMovimiento');

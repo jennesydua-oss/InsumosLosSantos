@@ -7,7 +7,6 @@
 
 <link rel="stylesheet" href="~/css/catalogo.css" asp-append-version="true" />
 
-@* Diseño: pantalla A06 "Productos" del Figma (lista a la izquierda, ficha a la derecha). *@
 <div class="catalogo">
     <section class="catalogo__lista">
         <div class="catalogo__encabezado">
@@ -18,7 +17,6 @@
                     en @Model.TotalCategorias categorías
                 </p>
             </div>
-            @* Solo el Administrador crea productos (igual que en ProductosController). *@
             @if (User.IsInRole("Administrador"))
             {
                 <a class="btn btn-primary" asp-action="Create">Nuevo producto</a>

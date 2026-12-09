@@ -231,7 +231,7 @@ public class PedidosController : Controller
                     Estado_Id = 1
                 });
 
-                // Descontar las unidades del inventario y dejarlo en la bitácora.
+                // Descontar las unidades y registrar el movimiento.
                 int stockAnterior = producto.Stock;
                 producto.Stock -= linea.Cantidad;
 
@@ -264,7 +264,7 @@ public class PedidosController : Controller
 
             _context.Pedidos.Add(pedido);
 
-            // Cada salida queda ligada al pedido (EF asigna el Pedido_Id al guardar).
+            // Ligar cada movimiento al pedido.
             foreach (var movimiento in movimientos)
             {
                 movimiento.Pedido = pedido;
@@ -293,7 +293,7 @@ public class PedidosController : Controller
         {
             await transaction.RollbackAsync();
 
-            // El detalle técnico va al log; al usuario solo un mensaje claro.
+            // Guardar el error en el log.
             _logger.LogError(
                 ex,
                 "Error al registrar un pedido para el cliente {ClienteId}.",

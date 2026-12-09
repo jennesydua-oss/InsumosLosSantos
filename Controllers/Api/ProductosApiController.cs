@@ -5,10 +5,6 @@ using TiendaMVC.Data;
 
 namespace TiendaMVC.Controllers.Api;
 
-/// <summary>
-/// API de apoyo para la búsqueda de productos en vivo (autosuggest) de Pedidos.
-/// Solo usuarios autenticados: sin sesión responde 401.
-/// </summary>
 [ApiController]
 [Route("api/productos")]
 [Authorize]
@@ -27,8 +23,7 @@ public class ProductosApiController : ControllerBase
         _logger = logger;
     }
 
-    // GET /api/productos/buscar?q=abono
-    // Devuelve hasta 10 productos activos cuyo nombre o código contenga el texto.
+    // GET: api/productos/buscar?q=texto
     [HttpGet("buscar")]
     public async Task<IActionResult> Buscar([FromQuery] string? q)
     {

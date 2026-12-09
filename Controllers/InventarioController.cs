@@ -8,11 +8,6 @@ using TiendaMVC.ViewModels;
 
 namespace TiendaMVC.Controllers;
 
-/// <summary>
-/// Inventario: consulta de existencias y ajustes de stock (entradas y salidas).
-/// Solo Administrador y Operaciones. Ventas recibe "Acceso denegado".
-/// Cada ajuste queda en la bitácora Movimiento_Inventario.
-/// </summary>
 [Authorize(Roles = "Administrador,Operaciones")]
 public class InventarioController : Controller
 {
@@ -33,8 +28,7 @@ public class InventarioController : Controller
         _logger = logger;
     }
 
-    // GET: /Inventario
-    // productoId: producto preseleccionado en el formulario (al hacer clic en la lista).
+    // GET: Inventario
     public async Task<IActionResult> Index(
         string? buscar,
         string filtro = "todos",
@@ -51,7 +45,7 @@ public class InventarioController : Controller
         return View(viewModel);
     }
 
-    // POST: /Inventario/RegistrarMovimiento
+    // POST: Inventario/RegistrarMovimiento
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> RegistrarMovimiento(
@@ -96,7 +90,7 @@ public class InventarioController : Controller
                 ? stockAnterior + cantidad
                 : stockAnterior - cantidad;
 
-            // Regla del negocio: el inventario nunca puede quedar negativo.
+            // El stock no puede quedar negativo.
             if (stockNuevo < 0)
             {
                 ModelState.AddModelError(
@@ -168,8 +162,7 @@ public class InventarioController : Controller
         return View(nameof(Index), viewModel);
     }
 
-    // Arma el listado con filtros y paginación, los productos del formulario
-    // y los últimos movimientos.
+    // Arma la lista con filtros, paginación y últimos movimientos.
     private async Task<InventarioIndexViewModel> ConstruirIndexAsync(
         string? buscar,
         string filtro,
@@ -214,7 +207,7 @@ public class InventarioController : Controller
         pagina = Math.Clamp(pagina, 1, totalPaginas);
 
         var productos = await query
-            // Primero lo que necesita atención: agotados, luego bajo el mínimo.
+            // Primero agotados y luego bajo el mínimo.
             .OrderBy(p => p.Stock == 0 ? 0 : (p.Stock <= p.Stock_Minimo ? 1 : 2))
             .ThenBy(p => p.Nombre)
             .Skip((pagina - 1) * TamanoPagina)

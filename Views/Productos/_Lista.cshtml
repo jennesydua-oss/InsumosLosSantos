@@ -5,7 +5,6 @@
     var hasta = Math.Min(p.PaginaActual * p.TamanoPagina, p.TotalRegistros);
 }
 
-@* Lista de productos (pantalla A06 del Figma). Se recarga por AJAX al buscar o filtrar. *@
 <div class="lista-filas">
     @if (!Model.Productos.Any())
     {
@@ -24,7 +23,6 @@
            asp-route-estadoId="@Model.EstadoId"
            asp-route-pagina="@p.PaginaActual"
            asp-route-seleccionado="@item.Producto_Id">
-            @* La miniatura solo aparece si el producto tiene foto; si no, la fila queda solo con texto. *@
             @if (!string.IsNullOrWhiteSpace(item.Imagen))
             {
                 <span class="fila-producto__foto">

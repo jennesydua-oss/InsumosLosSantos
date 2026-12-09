@@ -1,4 +1,4 @@
-/* Centro de control (pantalla A04 del Figma) y ventana de bienvenida (A03). */
+/* Centro de control y bienvenida */
 
 .panel__encabezado {
     margin-bottom: 20px;
@@ -56,7 +56,7 @@
     gap: 20px;
 }
 
-/* ---------- Tarjetas ---------- */
+/* Tarjetas */
 .tarjeta-panel {
     padding: 18px 20px;
     background: var(--superficie-tarjeta);
@@ -86,7 +86,7 @@
     font-weight: 600;
 }
 
-/* ---------- Necesita tu atención ---------- */
+/* Necesita tu atención */
 .atencion {
     display: flex;
     align-items: center;
@@ -128,7 +128,7 @@
     font-size: 14px;
 }
 
-/* ---------- Actividad ---------- */
+/* Actividad */
 .actividad {
     margin: 0;
     padding: 0;
@@ -176,14 +176,14 @@
     background: var(--marca-vino);
 }
 
-/* ---------- Accesos rápidos ---------- */
+/* Accesos rápidos */
 .accesos {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
 }
 
-/* ---------- Pedidos por zona ---------- */
+/* Pedidos por zona */
 .zonas {
     margin: 0;
     padding: 0;
@@ -224,7 +224,7 @@
     font-weight: 700;
 }
 
-/* ---------- Cifras ---------- */
+/* Cifras */
 .panel__cifras {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -259,7 +259,7 @@
         font-size: 16px;
     }
 
-    /* En celular el botón baja debajo del texto para que no se apriete. */
+    /* En celular el botón va debajo del texto */
     .atencion {
         flex-wrap: wrap;
         row-gap: 8px;
@@ -278,7 +278,7 @@
     }
 }
 
-/* ---------- Ventana de bienvenida ---------- */
+/* Ventana de bienvenida */
 .modal-backdrop.show {
     opacity: 0.35;
     background: var(--marca-bosque);

@@ -1,5 +1,4 @@
 // Búsqueda en vivo: la lista se actualiza mientras se escribe (AJAX).
-// La usan Productos y Clientes (formulario #filtros y contenedor #lista).
 $(function () {
     var $filtros = $('#filtros');
     var $lista = $('#lista');
@@ -23,8 +22,7 @@ $(function () {
 
     $filtros.find('select').on('change', actualizarLista);
 
-    // Pestañas de categoría (Productos): cambian el filtro sin recargar la página.
-    // Si JavaScript no está disponible, funcionan como enlaces normales.
+    // Pestañas de categoría (Productos).
     $('[data-categoria]').on('click', function (evento) {
         evento.preventDefault();
 

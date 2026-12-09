@@ -34,7 +34,7 @@ public class ProductosController : Controller
 
     // ADMIN, VENTAS Y OPERACIONES.
     // Listado con filtros y paginación.
-    // seleccionado: producto que se muestra en la ficha de la derecha.
+    // seleccionado: producto que se muestra en la ficha.
     public async Task<IActionResult> Index(
         string? buscar,
         int? categoriaId,
@@ -110,7 +110,7 @@ public class ProductosController : Controller
             }
         };
 
-        // Ficha de la derecha: el producto elegido o, si no hay, el primero de la página.
+        // Producto de la ficha (si no hay, el primero de la lista).
         viewModel.Seleccionado = seleccionado.HasValue
             ? await _context.Productos
                 .Include(p => p.Categoria)
@@ -129,8 +129,7 @@ public class ProductosController : Controller
         return View(viewModel);
     }
 
-    // La búsqueda en vivo para Pedidos ahora está en la API:
-    // GET /api/productos/buscar?q=...  (Controllers/Api/ProductosApiController.cs)
+    // La búsqueda para Pedidos ahora está en Api/ProductosApiController.
 
     // ADMIN, VENTAS Y OPERACIONES.
     public async Task<IActionResult> Details(int? id)

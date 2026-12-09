@@ -39,7 +39,7 @@ public class AccountController : Controller
         if (!ModelState.IsValid)
             return View(model);
 
-        // Un usuario archivado (Estado_Id distinto de 1) no puede iniciar sesión.
+        // Si el usuario está archivado no puede entrar.
         var usuario = await _signInManager.UserManager.FindByEmailAsync(model.Email);
 
         if (usuario != null && usuario.Estado_Id != 1)
@@ -72,7 +72,6 @@ public class AccountController : Controller
             return RedirectToAction("Index", "Home");
         }
 
-        // No se registra la contraseña, solo el correo que se intentó.
         _logger.LogWarning("Inicio de sesión fallido para {Email}.", model.Email);
 
         ModelState.AddModelError(

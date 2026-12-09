@@ -1,5 +1,4 @@
-/* Inicio de sesión: pantalla dividida, formulario a la izquierda y foto
-   del cafetal a la derecha (pantalla A01 del Figma). */
+/* Inicio de sesión */
 
 body.acceso {
     min-height: 100vh;
@@ -13,7 +12,7 @@ body.acceso {
     min-height: 100vh;
 }
 
-/* ---------- Formulario ---------- */
+/* Formulario */
 .acceso__formulario {
     display: flex;
     flex-direction: column;
@@ -62,7 +61,7 @@ body.acceso {
     gap: 18px;
 }
 
-/* Resumen de errores del servidor: sin viñeta y oculto cuando no hay errores. */
+/* Resumen de errores */
 .acceso__form .validation-summary-valid {
     display: none;
 }
@@ -88,7 +87,7 @@ body.acceso {
     background-color: var(--superficie-tarjeta);
 }
 
-/* Campo con error: borde vino (pantalla A02). */
+/* Campo con error */
 .acceso__campo.input-validation-error {
     border-color: var(--marca-vino);
     background-color: #fbf3f4;
@@ -112,6 +111,12 @@ body.acceso {
 
 .acceso__clave .acceso__campo {
     padding-right: 52px;
+}
+
+/* Oculta el ojo que agrega Edge */
+.acceso__clave input::-ms-reveal,
+.acceso__clave input::-ms-clear {
+    display: none;
 }
 
 .acceso__ojo {
@@ -143,7 +148,7 @@ body.acceso {
     font-size: 15px;
 }
 
-/* ---------- Foto ---------- */
+/* Foto */
 .acceso__foto {
     padding: 16px;
 }
@@ -167,7 +172,7 @@ body.acceso {
     object-fit: cover;
 }
 
-/* Velo verde suave sobre la foto, como en el diseño. */
+/* Velo verde sobre la foto */
 .acceso__foto-marco::after {
     content: "";
     position: absolute;
@@ -197,7 +202,7 @@ body.acceso {
     font-size: 16px;
 }
 
-/* ---------- Pantallas medianas y celular ---------- */
+/* Pantallas medianas y celular */
 @media (max-width: 1100px) {
     .acceso__formulario {
         padding: 40px 48px;
@@ -209,7 +214,7 @@ body.acceso {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    /* En celular se oculta la foto y queda solo el formulario. */
+    /* En celular se oculta la foto */
     .acceso__foto {
         display: none;
     }

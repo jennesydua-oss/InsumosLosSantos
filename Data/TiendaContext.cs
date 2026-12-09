@@ -52,7 +52,7 @@ public partial class TiendaContext : IdentityDbContext<Usuario, Rol, int>
                 .HasForeignKey(d => d.Estado_Id)
                 .HasConstraintName("FK_Categorias_Estado");
 
-            // Categorías de un negocio de insumos agrícolas (mismas del Figma).
+            // Categorías de insumos agrícolas.
             entity.HasData(
                 new Categoria { Categoria_Id = 1, Nombre = "Abonos y fertilizantes", Estado_Id = 1 },
                 new Categoria { Categoria_Id = 2, Nombre = "Agroquímicos", Estado_Id = 1 },
@@ -267,7 +267,7 @@ public partial class TiendaContext : IdentityDbContext<Usuario, Rol, int>
                 .HasConstraintName("FK_Detalle_Pedido_Estado");
         });
 
-        // MOVIMIENTO DE INVENTARIO (bitácora de cambios de stock)
+        // MOVIMIENTO DE INVENTARIO
         modelBuilder.Entity<MovimientoInventario>(entity =>
         {
             entity.ToTable("Movimiento_Inventario", tabla =>

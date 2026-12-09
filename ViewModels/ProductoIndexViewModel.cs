@@ -20,7 +20,7 @@ public class ProductoIndexViewModel
 
     public PaginacionViewModel Paginacion { get; set; } = new();
 
-    // Producto que se muestra en la ficha de la derecha (pantalla A06 del Figma).
+    // Producto que se muestra en la ficha.
     public Producto? Seleccionado { get; set; }
 
     public int TotalCategorias { get; set; }

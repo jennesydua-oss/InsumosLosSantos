@@ -5,10 +5,7 @@
     var archivado = Model.Estado_Id != 1;
 }
 
-@* Ficha del producto (panel derecho de la pantalla A06 del Figma).
-   Se usa en la lista de Productos y en Productos/Details. *@
 <div class="ficha">
-    @* La foto solo se muestra si el producto tiene una; si no, la ficha empieza por el nombre. *@
     @if (!string.IsNullOrWhiteSpace(Model.Imagen))
     {
         <div class="ficha__foto">

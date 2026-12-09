@@ -1,4 +1,4 @@
-/* Productos: lista a la izquierda y ficha a la derecha (pantalla A06 del Figma). */
+/* Productos */
 
 .catalogo {
     display: grid;
@@ -38,7 +38,7 @@
     color: var(--texto-secundario);
 }
 
-/* ---------- Filtros ---------- */
+/* Filtros */
 .catalogo__filtros {
     display: flex;
     align-items: stretch;
@@ -88,7 +88,7 @@
     }
 }
 
-/* ---------- Pestañas de categoría ---------- */
+/* Pestañas de categoría */
 .pestanas {
     display: flex;
     gap: 22px;
@@ -117,7 +117,7 @@
     font-weight: 700;
 }
 
-/* ---------- Filas ---------- */
+/* Filas */
 .lista-filas {
     background: var(--superficie-tarjeta);
     border: 1px solid var(--borde-suave);
@@ -156,7 +156,7 @@
     background: var(--superficie-salvia);
 }
 
-/* Marca vino a la izquierda de la fila seleccionada. */
+/* Fila seleccionada */
 .fila-producto--seleccionada::before {
     content: "";
     position: absolute;
@@ -247,7 +247,7 @@
     color: var(--marca-vino);
 }
 
-/* En pantallas angostas se ocultan columnas secundarias. */
+/* Pantallas angostas */
 @media (max-width: 1399.98px) {
     .fila-producto__categoria {
         display: none;
@@ -285,7 +285,7 @@
     font-size: 14px;
 }
 
-/* ---------- Ficha del producto ---------- */
+/* Ficha del producto */
 .catalogo__ficha {
     position: sticky;
     top: 16px;
@@ -383,7 +383,7 @@
     color: var(--marca-vino);
 }
 
-/* ---------- Formularios de producto (pantallas A08, A09 y A10 del Figma) ---------- */
+/* Formularios de producto */
 .panel-form {
     max-width: 600px;
     margin: 0 auto;
@@ -447,7 +447,7 @@
     background-color: var(--superficie-tarjeta);
 }
 
-/* Caja para subir la foto, con vista previa. */
+/* Caja para subir la foto */
 .subir-foto {
     position: relative;
     display: flex;
@@ -502,7 +502,6 @@
     font-size: 14px;
 }
 
-/* El campo de archivo real queda invisible encima de la caja. */
 .subir-foto__campo {
     position: absolute;
     inset: 0;

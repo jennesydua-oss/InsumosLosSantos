@@ -2,7 +2,7 @@ namespace TiendaMVC.Models;
 
 public class ErrorViewModel
 {
-    // Código HTTP del error (500, 400, 405...).
+    // Código del error.
     public int Codigo { get; set; } = 500;
 
     // Referencia para buscar el error en el log.

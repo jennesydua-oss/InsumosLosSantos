@@ -5,10 +5,6 @@ using TiendaMVC.ViewModels.Api;
 
 namespace TiendaMVC.Controllers.Api;
 
-/// <summary>
-/// API de apoyo para calcular los totales de un pedido en tiempo real.
-/// Solo usuarios autenticados: sin sesión responde 401.
-/// </summary>
 [ApiController]
 [Route("api/pedidos")]
 [Authorize]
@@ -27,9 +23,7 @@ public class PedidosApiController : ControllerBase
         _logger = logger;
     }
 
-    // POST /api/pedidos/calcular
-    // Cuerpo: [{ "productoId": 1, "cantidad": 2, "descuentoId": null }, ...]
-    // Respuesta: { subtotal, impuestos, total, lineas: [...] }
+    // POST: api/pedidos/calcular
     [HttpPost("calcular")]
     public async Task<ActionResult<CalculoPedidoResponse>> Calcular(
         [FromBody] List<LineaCalculoRequest>? lineas)

@@ -1,7 +1,7 @@
 @using Microsoft.AspNetCore.Identity
 @inject UserManager<Usuario> UserManager
 @{
-    // Datos del usuario para la barra superior (solo presentación).
+    // Datos del usuario para la barra.
     var autenticado = User.Identity?.IsAuthenticated == true;
     var nombreUsuario = User.Identity?.Name ?? "";
 
@@ -14,24 +14,23 @@
         }
     }
 
-    // Iniciales para el círculo del usuario (ej. "María Solano" -> "MS").
+    // Iniciales del usuario.
     var iniciales = string.Concat(
         nombreUsuario
             .Split(' ', StringSplitOptions.RemoveEmptyEntries)
             .Take(2)
             .Select(p => char.ToUpper(p[0])));
 
-    // Nombre del rol tal como se muestra en el diseño.
+    // Nombre del rol.
     var rolVisible =
         User.IsInRole("Administrador") ? "Administración" :
         User.IsInRole("Ventas") ? "Ventas" :
         User.IsInRole("Operaciones") ? "Operaciones" : "";
 
-    // Controlador actual, para subrayar la opción activa del menú.
+    // Para marcar la opción activa del menú.
     var controladorActual = ViewContext.RouteData.Values["controller"]?.ToString();
     var accionActual = ViewContext.RouteData.Values["action"]?.ToString();
 
-    // En Home solo se marca "Centro de control" en Index (no en las páginas de error).
     string ClaseMenu(string controlador) =>
         string.Equals(controladorActual, controlador, StringComparison.OrdinalIgnoreCase) &&
         (controlador != "Home" || string.Equals(accionActual, "Index", StringComparison.OrdinalIgnoreCase))

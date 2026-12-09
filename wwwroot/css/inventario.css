@@ -1,5 +1,4 @@
-/* Inventario: lista de existencias a la izquierda y panel de movimiento
-   a la derecha (pantallas A15/A16 del Figma, versión "ver como lista"). */
+/* Inventario */
 
 .inventario {
     display: grid;
@@ -29,7 +28,7 @@
     }
 }
 
-/* ---------- Fila de existencia ---------- */
+/* Fila de existencia */
 .existencia {
     display: flex;
     align-items: center;
@@ -54,7 +53,7 @@
     background: var(--superficie-salvia);
 }
 
-/* Marca vino a la izquierda de la fila seleccionada, como en el Figma. */
+/* Fila seleccionada */
 .existencia--seleccionada::before {
     content: "";
     position: absolute;
@@ -115,7 +114,7 @@
     color: var(--marca-vino);
 }
 
-/* ---------- Barra de stock ---------- */
+/* Barra de stock */
 .barra-stock {
     display: block;
     width: 100%;
@@ -153,7 +152,7 @@
     }
 }
 
-/* ---------- Vista previa del movimiento ---------- */
+/* Vista previa del movimiento */
 .vista-previa {
     border-radius: 14px;
     padding: 12px 16px;
@@ -175,7 +174,7 @@
     color: var(--marca-vino);
 }
 
-/* ---------- Últimos movimientos ---------- */
+/* Últimos movimientos */
 .movimientos {
     list-style: none;
     margin: 0;

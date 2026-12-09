@@ -3,7 +3,6 @@
     var imagenActual = Model.Producto?.Imagen;
 }
 
-@* Campos del producto (pantalla A10 "Nuevo producto" del Figma). Se usa en Create y Edit. *@
 <div asp-validation-summary="ModelOnly" class="alert alert-danger aviso"></div>
 
 <label class="subir-foto" for="ImagenArchivo">
@@ -92,7 +91,7 @@
 </div>
 
 <script>
-    // Vista previa de la foto elegida (solo visual; la validación la hace el servidor).
+    // Vista previa de la foto.
     document.addEventListener('DOMContentLoaded', function () {
         var campo = document.getElementById('ImagenArchivo');
         if (!campo) return;

@@ -3,7 +3,6 @@ using TiendaMVC.Models;
 
 namespace TiendaMVC.ViewModels;
 
-/// <summary>Datos del formulario "Registrar movimiento".</summary>
 public class MovimientoFormViewModel
 {
     [Required(ErrorMessage = "Seleccione un producto.")]
@@ -27,7 +26,6 @@ public class MovimientoFormViewModel
     public string? Nota { get; set; }
 }
 
-/// <summary>Producto en el listado de inventario.</summary>
 public class InventarioProductoViewModel
 {
     public int Producto_Id { get; set; }
@@ -48,14 +46,13 @@ public class InventarioProductoViewModel
 
     public bool BajoMinimo => Stock > 0 && Stock <= Stock_Minimo;
 
-    // Porcentaje de la barra: el máximo de referencia es el doble del mínimo.
+    // Porcentaje de la barra de stock.
     public int PorcentajeBarra =>
         Stock_Minimo <= 0
             ? (Stock > 0 ? 100 : 0)
             : Math.Min(100, (int)Math.Round(Stock * 100.0 / (Stock_Minimo * 2)));
 }
 
-/// <summary>Una línea de "Últimos movimientos".</summary>
 public class MovimientoResumenViewModel
 {
     public DateTime Fecha { get; set; }
@@ -77,7 +74,6 @@ public class MovimientoResumenViewModel
     public int? Pedido_Id { get; set; }
 }
 
-/// <summary>Toda la información de la pantalla de Inventario.</summary>
 public class InventarioIndexViewModel
 {
     public List<InventarioProductoViewModel> Productos { get; set; } = new();
@@ -93,7 +89,7 @@ public class InventarioIndexViewModel
 
     public PaginacionViewModel Paginacion { get; set; } = new();
 
-    // Lista completa de productos activos para el <select> del formulario.
+    // Productos para el select del formulario.
     public List<InventarioProductoViewModel> ProductosFormulario { get; set; } = new();
 
     public MovimientoFormViewModel Formulario { get; set; } = new();

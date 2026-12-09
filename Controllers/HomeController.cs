@@ -11,8 +11,7 @@ using TiendaMVC.ViewModels;
 
 namespace TiendaMVC.Controllers;
 
-// El Centro de control solo lo ven usuarios con sesión iniciada.
-// Las páginas de error (404 y 500) quedan públicas con [AllowAnonymous].
+// Solo usuarios con sesión. Las páginas de error son públicas.
 [Authorize(Roles = "Administrador,Ventas,Operaciones")]
 public class HomeController : Controller
 {
@@ -30,7 +29,7 @@ public class HomeController : Controller
         _userManager = userManager;
     }
 
-    // Centro de control: solo consulta datos (no modifica nada).
+    // Centro de control.
     public async Task<IActionResult> Index()
     {
         var hoy = DateTime.Today;
@@ -69,7 +68,7 @@ public class HomeController : Controller
             PuedeGestionarInventario = User.IsInRole("Administrador") || User.IsInRole("Operaciones")
         };
 
-        // Necesita tu atención: primero los agotados, luego los más lejos del mínimo.
+        // Productos agotados o bajo el mínimo.
         model.Atencion = await productosActivos
             .Where(p => p.Stock <= p.Stock_Minimo)
             .OrderBy(p => p.Stock == 0 ? 0 : 1)
@@ -85,8 +84,7 @@ public class HomeController : Controller
             })
             .ToListAsync();
 
-        // Actividad reciente: pedidos y movimientos manuales de inventario.
-        // (Las salidas por venta no se repiten: ya aparecen como pedido.)
+        // Últimos pedidos y movimientos de inventario.
         var ultimosPedidos = await _context.Pedidos
             .AsNoTracking()
             .OrderByDescending(p => p.Fecha)
@@ -136,7 +134,7 @@ public class HomeController : Controller
             .Take(6)
             .ToList();
 
-        // Pedidos de los últimos 30 días agrupados por la zona del cliente.
+        // Pedidos de los últimos 30 días por zona.
         model.PedidosPorZona = await _context.Pedidos
             .AsNoTracking()
             .Where(p => p.Fecha >= hace30Dias)
@@ -148,11 +146,11 @@ public class HomeController : Controller
         return View(model);
     }
 
-    // Formato de colones como en el diseño: ₡53 540.
+    // Formato de colones.
     private static string Colones(decimal monto) =>
         "₡" + Math.Round(monto).ToString("N0").Replace(",", " ");
 
-    // 404 directo (por ejemplo, desde un NotFound() de un controlador).
+    // Página 404.
     [AllowAnonymous]
     public IActionResult NoEncontrado()
     {
@@ -160,8 +158,7 @@ public class HomeController : Controller
         return View();
     }
 
-    // Llega aquí por UseStatusCodePagesWithReExecute("/Home/Estado/{0}")
-    // cuando una página responde 404, 400, 405, etc. sin contenido.
+    // Página para los códigos de error (404, 400...).
     [AllowAnonymous]
     [Route("Home/Estado/{codigo:int}")]
     public IActionResult Estado(int codigo)
@@ -189,9 +186,7 @@ public class HomeController : Controller
         });
     }
 
-    // Llega aquí por UseExceptionHandler("/Home/Error") cuando ocurre un
-    // error no controlado (500). Registra el error completo en el log y
-    // muestra al usuario solo un mensaje amable con un código de referencia.
+    // Página 500. Guarda el error en el log.
     [AllowAnonymous]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
@@ -207,7 +202,7 @@ public class HomeController : Controller
                 error.Path,
                 requestId);
 
-            // Si el error ocurrió en la API, se responde JSON en vez de una página.
+            // Si el error es de la API se devuelve JSON.
             if (error.Path.StartsWith("/api", StringComparison.OrdinalIgnoreCase))
             {
                 return Problem(
@@ -226,9 +221,9 @@ public class HomeController : Controller
         });
     }
 
-    // Solo para la demo: provoca un error a propósito para mostrar la
-    // vista 500 y el registro en el log. Únicamente el Administrador.
+    // Error de prueba para la demo (solo Admin).
     [Authorize(Roles = "Administrador")]
+    [DebuggerNonUserCode]
     public IActionResult ProbarError()
     {
         throw new InvalidOperationException(

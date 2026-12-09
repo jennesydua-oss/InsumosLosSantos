@@ -68,8 +68,7 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.ExpireTimeSpan = TimeSpan.FromHours(8);
     options.SlidingExpiration = true;
 
-    // Para la API (/api/...) no se redirige al login: se responde 401 o 403,
-    // que es lo que espera una llamada AJAX.
+    // En la API se responde 401 o 403 en vez de redirigir al login.
     options.Events.OnRedirectToLogin = contexto =>
     {
         if (contexto.Request.Path.StartsWithSegments("/api"))
@@ -95,7 +94,7 @@ builder.Services.ConfigureApplicationCookie(options =>
     };
 });
 
-// Servicio con la regla de cálculo de totales (lo usan la API y PedidosController).
+// Servicio para calcular los totales del pedido.
 builder.Services.AddScoped<ICalculadoraPedidos, CalculadoraPedidos>();
 
 var app = builder.Build();
@@ -106,11 +105,7 @@ app.UseForwardedHeaders();
 // Crear los usuarios y asignar sus roles si no existen.
 await IdentitySeeder.SeedAsync(app.Services);
 
-// ---------- Manejo de errores ----------
-// Errores no controlados (500): se registran en el log y se muestra la vista
-// personalizada Views/Shared/Error.cshtml. Se usa también en Development para
-// que la vista se vea en la demo; el detalle técnico queda en el log
-// (ventana de salida / consola de Visual Studio), nunca en pantalla.
+// Configuración de errores (página 500).
 app.UseExceptionHandler("/Home/Error");
 
 if (!app.Environment.IsDevelopment())
@@ -118,8 +113,7 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
-// Códigos de estado sin contenido (404, 400, 405...): vista personalizada.
-// No se aplica a la API (/api/...), que responde sus códigos tal cual (ej. 401).
+// Página para errores 404 y otros códigos (no aplica a la API).
 app.UseWhen(
     contexto => !contexto.Request.Path.StartsWithSegments("/api"),
     rama => rama.UseStatusCodePagesWithReExecute("/Home/Estado/{0}"));

@@ -21,7 +21,6 @@
 
 <link rel="stylesheet" href="~/css/panel.css" asp-append-version="true" />
 
-@* Diseño: pantalla A04 "Centro de control" del Figma. *@
 <div class="panel">
     <header class="panel__encabezado">
         <div class="panel__fecha">@fecha</div>
@@ -206,7 +205,7 @@
 
 @section Scripts {
     <script>
-        // La bienvenida se muestra una sola vez por usuario en este navegador.
+        // La bienvenida sale solo la primera vez.
         (function () {
             var clave = 'agrosantos.bienvenida.@(User.Identity?.Name)';
             var vista = false;
