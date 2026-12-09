@@ -1,0 +1,229 @@
+/* Factura del pedido (Pedidos/Details) */
+.factura-pagina {
+    max-width: 980px;
+    margin: 0 auto;
+}
+
+.factura-acciones {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+
+.factura {
+    padding: 32px;
+    border: 1px solid var(--borde-suave);
+    border-radius: var(--radio-tarjeta);
+    background: var(--superficie-tarjeta);
+}
+
+.factura__encabezado {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid var(--marca-bosque);
+}
+
+.factura__marca {
+    color: var(--marca-bosque);
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.factura__marca span {
+    color: var(--marca-vino);
+}
+
+.factura__empresa {
+    margin-top: 4px;
+    font-weight: 600;
+}
+
+.factura__numero {
+    text-align: right;
+}
+
+.factura__numero-valor {
+    color: var(--marca-bosque);
+    font-size: 24px;
+    font-weight: 800;
+}
+
+.factura__estado {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 2px 10px;
+    border-radius: var(--radio-pildora);
+    background: var(--superficie-salvia);
+    color: var(--estado-exito);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.factura__etiqueta {
+    margin-bottom: 4px;
+    color: var(--texto-tenue);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.factura__texto-tenue {
+    color: var(--texto-secundario);
+    font-size: 13px;
+}
+
+.factura__datos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--borde-suave);
+    font-size: 15px;
+}
+
+.factura__dato-principal {
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.factura__tabla {
+    width: 100%;
+    margin-top: 16px;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.factura__tabla th {
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--borde-fuerte);
+    color: var(--texto-tenue);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.factura__tabla td {
+    padding: 12px 8px;
+    border-bottom: 1px solid var(--borde-suave);
+    vertical-align: top;
+}
+
+.factura__tabla .num {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.factura__producto {
+    font-weight: 600;
+}
+
+.factura__descuento {
+    color: var(--marca-vino);
+}
+
+.factura__resumen {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 28px;
+    margin-top: 24px;
+}
+
+.factura__nota p {
+    margin: 0;
+    color: var(--texto-secundario);
+    font-size: 14px;
+}
+
+.factura__totales {
+    margin: 0;
+}
+
+.factura__totales > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 5px 0;
+}
+
+.factura__totales dt {
+    font-weight: 500;
+}
+
+.factura__totales dd {
+    margin: 0;
+    white-space: nowrap;
+}
+
+.factura__separador {
+    margin-top: 6px;
+    padding-top: 10px !important;
+    border-top: 1px solid var(--borde-suave);
+}
+
+.factura__total {
+    margin-top: 8px;
+    padding: 12px 14px !important;
+    border-radius: 12px;
+    background: var(--marca-bosque);
+    color: var(--texto-sobre-oscuro);
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.factura__total dt {
+    font-weight: 800;
+}
+
+.factura__pie {
+    margin-top: 28px;
+    padding-top: 14px;
+    border-top: 1px solid var(--borde-suave);
+    color: var(--texto-tenue);
+    font-size: 13px;
+    text-align: center;
+}
+
+@media (max-width: 767.98px) {
+    .factura {
+        padding: 18px;
+    }
+
+    .factura__datos,
+    .factura__resumen {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Al imprimir o guardar PDF: solo la factura */
+@media print {
+    body > header,
+    footer.linea-estado,
+    .no-imprimir {
+        display: none !important;
+    }
+
+    body {
+        background: #fff !important;
+    }
+
+    .factura {
+        padding: 0;
+        border: 0;
+    }
+
+    .factura__total {
+        border: 1px solid #000;
+        background: #fff;
+        color: #000;
+    }
+
+    .factura__resumen {
+        grid-template-columns: 1fr 320px;
+    }
+}

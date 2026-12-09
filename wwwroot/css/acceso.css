@@ -21,18 +21,41 @@ body.acceso {
     padding: 48px 72px;
 }
 
+/* Logo grande con lema */
 .acceso__logo {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 14px;
     color: var(--marca-bosque);
-    font-size: 21px;
-    font-weight: 700;
-    letter-spacing: -0.42px;
 }
 
-.acceso__logo span span {
+.acceso__logo img {
+    flex-shrink: 0;
+}
+
+.acceso__logo-textos {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.acceso__logo-nombre {
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+    line-height: 1;
+}
+
+.acceso__logo-nombre span {
     color: var(--marca-vino);
+}
+
+.acceso__logo-lema {
+    padding-top: 6px;
+    border-top: 2px solid var(--marca-vino);
+    color: var(--texto-secundario);
+    font-size: 14px;
+    font-weight: 500;
 }
 
 .acceso__contenido {
@@ -200,6 +223,87 @@ body.acceso {
 .acceso__foto-texto {
     color: var(--marca-salvia);
     font-size: 16px;
+}
+
+/* Carrusel de fotos */
+.carrusel__foto {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+}
+
+.carrusel__foto--activa {
+    opacity: 1;
+}
+
+.carrusel__flecha {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0 0 4px;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(248, 246, 239, 0.3);
+    color: var(--texto-sobre-oscuro);
+    font-size: 30px;
+    line-height: 1;
+    transform: translateY(-50%);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s ease, background 0.2s ease;
+}
+
+.carrusel__flecha--anterior {
+    left: 20px;
+}
+
+.carrusel__flecha--siguiente {
+    right: 20px;
+}
+
+/* Las flechas aparecen al pasar el mouse */
+.carrusel:hover .carrusel__flecha,
+.carrusel__flecha:focus-visible {
+    opacity: 1;
+}
+
+.carrusel__flecha:hover {
+    background: rgba(248, 246, 239, 0.5);
+}
+
+.carrusel__puntos {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.carrusel__punto {
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(167, 184, 149, 0.5);
+    cursor: pointer;
+    transition: width 0.3s ease, background 0.3s ease;
+}
+
+.carrusel__punto--activo {
+    width: 24px;
+    background: var(--marca-salvia);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .carrusel__foto,
+    .carrusel__punto {
+        transition: none;
+    }
 }
 
 /* Pantallas medianas y celular */

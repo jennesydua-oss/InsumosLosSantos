@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using TiendaMVC.Data;
 using TiendaMVC.Models;
 using TiendaMVC.Services;
+using TiendaMVC.ViewModels;
 
 namespace TiendaMVC.Controllers;
 
@@ -64,7 +65,8 @@ public class PedidosController : Controller
         if (pedido == null)
             return NotFound();
 
-        return View(pedido);
+        // Armar el desglose de la factura.
+        return View(FacturaViewModel.Desde(pedido));
     }
 
     // GET: Pedidos/Create

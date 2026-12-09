@@ -8,8 +8,11 @@
 <div class="acceso__pantalla">
     <section class="acceso__formulario">
         <div class="acceso__logo">
-            <img src="~/img/isotipo-oscuro.svg" alt="" width="41" height="38" />
-            <span>Agro<span>Santos</span></span>
+            <img src="~/img/isotipo-oscuro.svg" alt="" width="68" height="63" />
+            <div class="acceso__logo-textos">
+                <span class="acceso__logo-nombre">Agro<span>Santos</span></span>
+                <span class="acceso__logo-lema">Agroinsumos y soluciones para el campo</span>
+            </div>
         </div>
 
         <div class="acceso__contenido">
@@ -68,12 +71,42 @@
         <p class="acceso__pie">¿No podés entrar? Pedile ayuda a la administración de AgroSantos.</p>
     </section>
 
-    <section class="acceso__foto" aria-hidden="true">
+    @* Carrusel de fotos: cambia solo cada 5 segundos *@
+    <section class="acceso__foto carrusel" aria-roledescription="carrusel" aria-label="Fotos de la Zona de Los Santos">
         <div class="acceso__foto-marco">
-            <img src="~/img/foto-cafetal.jpg" alt="" class="acceso__foto-imagen" />
+            <div class="carrusel__foto carrusel__foto--activa"
+                 data-titulo="Tu tienda AgroSantos"
+                 data-texto="Te atendemos en mostrador, por teléfono y ahora desde la app.">
+                <img src="~/img/carrusel-tienda.jpg" alt="" class="acceso__foto-imagen" />
+            </div>
+            <div class="carrusel__foto"
+                 data-titulo="Café de altura, Zona de Los Santos"
+                 data-texto="Insumos para las fincas de Tarrazú, Dota y León Cortés.">
+                <img src="~/img/foto-cafetal.jpg" alt="" class="acceso__foto-imagen" loading="lazy" />
+            </div>
+            <div class="carrusel__foto"
+                 data-titulo="Cosecha a cosecha, a tiempo"
+                 data-texto="Abonos, fungicidas y herramientas listos para cada temporada.">
+                <img src="~/img/carrusel-recolectora.jpg" alt="" class="acceso__foto-imagen" loading="lazy" />
+            </div>
+            <div class="carrusel__foto"
+                 data-titulo="Del cafetal a la bodega"
+                 data-texto="Pedidos, inventario y facturas en un solo lugar.">
+                <img src="~/img/carrusel-canasto.jpg" alt="" class="acceso__foto-imagen" loading="lazy" />
+            </div>
+            <div class="carrusel__foto"
+                 data-titulo="Más que café"
+                 data-texto="También aguacate, ganado y los demás cultivos de la zona.">
+                <img src="~/img/carrusel-aguacate.jpg" alt="" class="acceso__foto-imagen" loading="lazy" />
+            </div>
+
+            <button type="button" class="carrusel__flecha carrusel__flecha--anterior" aria-label="Foto anterior">‹</button>
+            <button type="button" class="carrusel__flecha carrusel__flecha--siguiente" aria-label="Foto siguiente">›</button>
+
             <div class="acceso__foto-etiqueta">
-                <div class="acceso__foto-titulo">Café de altura, Zona de Los Santos</div>
-                <div class="acceso__foto-texto">Insumos para las fincas de Tarrazú, Dota y León Cortés.</div>
+                <div class="acceso__foto-titulo" id="carruselTitulo">Tu tienda AgroSantos</div>
+                <div class="acceso__foto-texto" id="carruselTexto">Te atendemos en mostrador, por teléfono y ahora desde la app.</div>
+                <div class="carrusel__puntos" role="group" aria-label="Elegir foto"></div>
             </div>
         </div>
     </section>
@@ -92,6 +125,60 @@
                 .attr('aria-pressed', String(!visible))
                 .attr('aria-label', visible ? 'Mostrar contraseña' : 'Ocultar contraseña');
             $('#iconoOjo').attr('src', visible ? '@Url.Content("~/img/icono-ojo.svg")' : '@Url.Content("~/img/icono-ojo-cerrado.svg")');
+        });
+
+        // Carrusel de fotos.
+        $(function () {
+            var $fotos = $('.carrusel__foto');
+            var $puntos = $('.carrusel__puntos');
+            var actual = 0;
+            var temporizador;
+
+            // Si la persona prefiere menos movimiento, no se pasa solo.
+            var sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            // Un puntito por cada foto.
+            $fotos.each(function (i) {
+                $('<button type="button" class="carrusel__punto"></button>')
+                    .attr('aria-label', 'Foto ' + (i + 1))
+                    .on('click', function () { mostrar(i); reiniciar(); })
+                    .appendTo($puntos);
+            });
+
+            function mostrar(indice) {
+                actual = (indice + $fotos.length) % $fotos.length;
+                var $foto = $fotos.eq(actual);
+
+                $fotos.removeClass('carrusel__foto--activa');
+                $foto.addClass('carrusel__foto--activa');
+
+                $('#carruselTitulo').text($foto.data('titulo'));
+                $('#carruselTexto').text($foto.data('texto'));
+
+                $puntos.children()
+                    .removeClass('carrusel__punto--activo')
+                    .attr('aria-current', null)
+                    .eq(actual)
+                    .addClass('carrusel__punto--activo')
+                    .attr('aria-current', 'true');
+            }
+
+            function reiniciar() {
+                clearInterval(temporizador);
+                if (!sinMovimiento) {
+                    temporizador = setInterval(function () { mostrar(actual + 1); }, 5000);
+                }
+            }
+
+            $('.carrusel__flecha--anterior').on('click', function () { mostrar(actual - 1); reiniciar(); });
+            $('.carrusel__flecha--siguiente').on('click', function () { mostrar(actual + 1); reiniciar(); });
+
+            // Pausa mientras el mouse está encima.
+            $('.carrusel').on('mouseenter', function () { clearInterval(temporizador); })
+                          .on('mouseleave', reiniciar);
+
+            mostrar(0);
+            reiniciar();
         });
     </script>
 }

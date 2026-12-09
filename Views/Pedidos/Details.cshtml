@@ -1,128 +1,160 @@
-﻿
-@model TiendaMVC.Models.Pedido
-
+﻿@model FacturaViewModel
 @{
-    ViewData["Title"] = "Detalle del pedido";
+    var pedido = Model.Pedido;
+    var cliente = pedido.Cliente;
+    ViewData["Title"] = $"Factura #{pedido.Pedido_Id}";
 }
 
-<div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>Pedido #@Model.Pedido_Id</h2>
+<link rel="stylesheet" href="~/css/factura.css" asp-append-version="true" />
 
-        <a asp-action="Index" class="btn btn-secondary">
-            Volver
-        </a>
+<div class="factura-pagina">
+    <div class="factura-acciones no-imprimir">
+        <a asp-action="Index" class="btn btn-link px-0">← Volver a pedidos</a>
+        <button type="button" class="btn btn-primary" onclick="window.print()">
+            Imprimir o guardar PDF
+        </button>
     </div>
 
-    <div class="card shadow-sm mb-4">
-        <div class="card-header">
-            Información del pedido
-        </div>
-
-        <div class="card-body">
-            <div class="row">
-                <div class="col-md-6 mb-3">
-                    <strong>Cliente:</strong>
-                    <p>@Model.Cliente?.Nombre</p>
-                </div>
-
-                <div class="col-md-6 mb-3">
-                    <strong>Usuario:</strong>
-                    <p>@Model.Usuario?.Nombre</p>
-                </div>
-
-                <div class="col-md-6 mb-3">
-                    <strong>Fecha:</strong>
-                    <p>@Model.Fecha.ToString("dd/MM/yyyy HH:mm")</p>
-                </div>
-
-                <div class="col-md-6 mb-3">
-                    <strong>Estado:</strong>
-                    <p>@Model.Estado?.Nombre</p>
-                </div>
+    <article class="factura">
+        @* Encabezado *@
+        <header class="factura__encabezado">
+            <div>
+                <div class="factura__marca">Agro<span>Santos</span></div>
+                <div class="factura__empresa">Insumos Los Santos</div>
+                <div class="factura__texto-tenue">Insumos agrícolas para la Zona de Los Santos</div>
             </div>
-        </div>
-    </div>
+            <div class="factura__numero">
+                <div class="factura__etiqueta">Factura</div>
+                <div class="factura__numero-valor">#@pedido.Pedido_Id.ToString("D6")</div>
+                <div class="factura__texto-tenue">@pedido.Fecha.ToString("dd/MM/yyyy HH:mm")</div>
+                <span class="factura__estado">@(pedido.Estado?.Nombre ?? "Activo")</span>
+            </div>
+        </header>
 
-    <div class="card shadow-sm mb-4">
-        <div class="card-header">
-            Productos del pedido
-        </div>
+        @* Datos del cliente y de la venta *@
+        <section class="factura__datos">
+            <div>
+                <div class="factura__etiqueta">Cliente</div>
+                <div class="factura__dato-principal">@cliente?.Nombre</div>
+                <div>Cédula: @cliente?.Cedula</div>
+                <div>Zona: @cliente?.Zona@(string.IsNullOrWhiteSpace(cliente?.Direccion) ? "" : $", {cliente.Direccion}")</div>
+                <div>Teléfono: @cliente?.Telefono</div>
+                @if (!string.IsNullOrWhiteSpace(cliente?.Correo))
+                {
+                    <div>Correo: @cliente.Correo</div>
+                }
+                @if (!string.IsNullOrWhiteSpace(cliente?.Contacto))
+                {
+                    <div>Contacto: @cliente.Contacto</div>
+                }
+            </div>
+            <div>
+                <div class="factura__etiqueta">Venta</div>
+                <div>Atendió: <strong>@pedido.Usuario?.Nombre</strong></div>
+                <div>Condición: <strong>@Model.CondicionVenta</strong></div>
+                @if (Model.FechaVencimiento.HasValue)
+                {
+                    <div>Vence: <strong>@Model.FechaVencimiento.Value.ToString("dd/MM/yyyy")</strong></div>
+                }
+                <div>Productos: <strong>@Model.Lineas.Count</strong> (@Model.TotalUnidades unidades)</div>
+            </div>
+        </section>
 
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-striped align-middle">
-                    <thead class="table-dark">
+        @* Detalle de cada producto *@
+        <div class="table-responsive">
+            <table class="factura__tabla">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th class="num">Cant.</th>
+                        <th class="num">Precio unit.</th>
+                        <th class="num">Importe</th>
+                        <th class="num">Descuento</th>
+                        <th class="num">Subtotal</th>
+                        <th class="num">IVA</th>
+                        <th class="num">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var linea in Model.Lineas)
+                    {
                         <tr>
-                            <th>Producto</th>
-                            <th>Precio unitario</th>
-                            <th>Cantidad</th>
-                            <th>Descuento</th>
-                            <th>Impuesto</th>
-                            <th>Total</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        @foreach (var detalle in Model.Detalles)
-                        {
-                            <tr>
-                                <td>@detalle.Producto?.Nombre</td>
-                                <td>@detalle.Precio_Unidad.ToString("N2")</td>
-                                <td>@detalle.Cantidad</td>
-                                @{
-                                    // Ahorro total de la línea: precio sin descuento menos el subtotal guardado.
-                                    var bruto = detalle.Precio_Unidad * detalle.Cantidad;
-                                    var subtotalLinea = detalle.Total / (1 + detalle.Porcentaje_Impuesto / 100m);
-                                    var porcentaje = detalle.Descuento?.Porcentaje ?? 0;
-                                    var montoFijo = Math.Round(bruto - subtotalLinea - bruto * porcentaje / 100m, 0);
+                            <td>
+                                <div class="factura__producto">@linea.Producto</div>
+                                <div class="factura__texto-tenue">@linea.Codigo · @linea.Unidad</div>
+                            </td>
+                            <td class="num">@linea.Cantidad</td>
+                            <td class="num">@Formato.Colones(linea.PrecioUnitario)</td>
+                            <td class="num">@Formato.Colones(linea.Bruto)</td>
+                            <td class="num">
+                                @if (linea.DescuentoTotal > 0)
+                                {
+                                    <div class="factura__descuento">−@Formato.Colones(linea.DescuentoTotal)</div>
+                                    @if (linea.DescuentoPorPorcentaje > 0)
+                                    {
+                                        <div class="factura__texto-tenue">@linea.DescuentoNombre @linea.DescuentoPorcentaje.ToString("0.##")%</div>
+                                    }
+                                    @if (linea.DescuentoFijo > 0)
+                                    {
+                                        <div class="factura__texto-tenue">Monto fijo @Formato.Colones(linea.DescuentoFijo)</div>
+                                    }
                                 }
-                                <td>
-                                    @if (porcentaje > 0)
-                                    {
-                                        <div>@detalle.Descuento!.Nombre (@porcentaje.ToString("N0")%)</div>
-                                    }
-                                    @if (montoFijo >= 1)
-                                    {
-                                        <div>Monto fijo @Formato.Colones(montoFijo)</div>
-                                    }
-                                    @if (porcentaje == 0 && montoFijo < 1)
-                                    {
-                                        <span>Sin descuento</span>
-                                    }
-                                </td>
-                                <td>@detalle.Porcentaje_Impuesto.ToString("N2")%</td>
-                                <td class="fw-bold">@detalle.Total.ToString("N2")</td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
+                                else
+                                {
+                                    <span class="factura__texto-tenue">—</span>
+                                }
+                            </td>
+                            <td class="num">@Formato.Colones(linea.Subtotal)</td>
+                            <td class="num">
+                                @Formato.Colones(linea.Impuesto)
+                                <div class="factura__texto-tenue">@linea.PorcentajeImpuesto.ToString("0.##")%</div>
+                            </td>
+                            <td class="num fw-bold">@Formato.Colones(linea.Total)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
         </div>
-    </div>
 
-    <div class="card shadow-sm">
-        <div class="card-body">
-            <div class="row justify-content-end">
-                <div class="col-md-4">
-                    <div class="d-flex justify-content-between mb-2">
-                        <strong>Subtotal:</strong>
-                        <span>@Model.Subtotal.ToString("N2")</span>
-                    </div>
-
-                    <div class="d-flex justify-content-between mb-2">
-                        <strong>Impuestos:</strong>
-                        <span>@Model.Impuestos.ToString("N2")</span>
-                    </div>
-
-                    <hr />
-
-                    <div class="d-flex justify-content-between fs-5">
-                        <strong>Total:</strong>
-                        <strong>@Model.Total.ToString("N2")</strong>
-                    </div>
-                </div>
+        @* Resumen de totales *@
+        <section class="factura__resumen">
+            <div class="factura__nota">
+                <div class="factura__etiqueta">Cómo se calcula</div>
+                <p>
+                    A cada producto se le resta primero el descuento (porcentaje y/o monto fijo)
+                    y después se le cobra el IVA sobre ese subtotal. Los precios son los del día de la venta.
+                </p>
             </div>
-        </div>
-    </div>
+
+            <dl class="factura__totales">
+                <div><dt>Importe sin descuentos</dt><dd>@Formato.Colones(Model.TotalBruto)</dd></div>
+                @if (Model.TotalDescuentoPorcentaje > 0)
+                {
+                    <div class="factura__descuento"><dt>Descuentos por porcentaje</dt><dd>−@Formato.Colones(Model.TotalDescuentoPorcentaje)</dd></div>
+                }
+                @if (Model.TotalDescuentoFijo > 0)
+                {
+                    <div class="factura__descuento"><dt>Descuentos de monto fijo</dt><dd>−@Formato.Colones(Model.TotalDescuentoFijo)</dd></div>
+                }
+                @if (Model.TotalDescuentos > 0)
+                {
+                    <div class="factura__descuento"><dt>Total ahorrado</dt><dd>−@Formato.Colones(Model.TotalDescuentos)</dd></div>
+                }
+                <div class="factura__separador"><dt>Subtotal</dt><dd>@Formato.Colones(pedido.Subtotal)</dd></div>
+                @foreach (var iva in Model.Impuestos)
+                {
+                    <div>
+                        <dt>IVA @iva.Porcentaje.ToString("0.##")% <span class="factura__texto-tenue">sobre @Formato.Colones(iva.Base)</span></dt>
+                        <dd>@Formato.Colones(iva.Monto)</dd>
+                    </div>
+                }
+                <div><dt>Total de impuestos</dt><dd>@Formato.Colones(pedido.Impuestos)</dd></div>
+                <div class="factura__total"><dt>Total a pagar</dt><dd>@Formato.Colones(pedido.Total)</dd></div>
+            </dl>
+        </section>
+
+        <footer class="factura__pie">
+            Gracias por tu compra. AgroSantos · Insumos Los Santos
+        </footer>
+    </article>
 </div>
